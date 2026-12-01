@@ -2,7 +2,7 @@
 
 import { requireTenantContext } from '../auth'
 import { allowRate } from '../rate-limit'
-import { changeReportPin, lockReports, reportPinIsDefault, unlockReports, verifyReportPin } from '../report-pin'
+import { changePin, changeReportPin, lockReports, pinIsDefault, reportPinIsDefault, unlockPin, unlockReports, verifyPin, verifyReportPin } from '../report-pin'
 
 // Rapor PIN'inin dış kapısı. Üç iş: kilidi aç, kilitle, PIN'i değiştir.
 //
@@ -42,6 +42,38 @@ export async function changeReportPinAction(input: unknown): Promise<{ ok: true 
   const p = (input ?? {}) as { current?: unknown; next?: unknown }
   const ctx = await requireTenantContext(OWNER)
   return changeReportPin(
+    String(ctx.studioId),
+    String(ctx.actor.id),
+    typeof p.current === 'string' ? p.current : '',
+    typeof p.next === 'string' ? p.next : '',
+  )
+}
+
+// ── RESEPSİYON SPECIAL (owner, 2026-12-01) ──────────────────────────────────────────────────
+// Panodaki para/üye sayısı kutuları ve Üyeler listesi. Aynı mekanizma, ayrı sır (`../report-pin`).
+// Kilidi açmak HER rol için aynı soru: masada açık duran oturum çoğu zaman owner'ın — kanıt rol
+// değil şifrenin kendisi. Değiştirmek yalnızca owner'da, rapor PIN'i gibi.
+export async function unlockDeskAction(input: unknown): Promise<{ ok: true } | { ok: false; code: 'wrong_pin' | 'too_many' }> {
+  const pin = typeof input === 'string' ? input : ''
+  const ctx = await requireTenantContext(DESK)
+  if (!(await allowRate(String(ctx.studioId), 'desk_pin', 5, 10 * 60 * 1000))) {
+    return { ok: false, code: 'too_many' }
+  }
+  if (!(await verifyPin('desk', String(ctx.studioId), pin))) return { ok: false, code: 'wrong_pin' }
+  await unlockPin('desk', String(ctx.studioId), String(ctx.actor.id))
+  return { ok: true }
+}
+
+export async function deskPinStatusAction(): Promise<{ varsayilan: boolean }> {
+  const ctx = await requireTenantContext(OWNER)
+  return { varsayilan: await pinIsDefault('desk', String(ctx.studioId)) }
+}
+
+export async function changeDeskPinAction(input: unknown): Promise<{ ok: true } | { ok: false; code: 'wrong_pin' | 'weak_pin' }> {
+  const p = (input ?? {}) as { current?: unknown; next?: unknown }
+  const ctx = await requireTenantContext(OWNER)
+  return changePin(
+    'desk',
     String(ctx.studioId),
     String(ctx.actor.id),
     typeof p.current === 'string' ? p.current : '',

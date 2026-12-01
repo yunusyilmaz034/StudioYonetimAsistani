@@ -133,6 +133,16 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 1 Aralık — Eğitmen değişimi + "Resepsiyon Special" şifresi ([[OR-137]]) (owner) — commit'li, GECE deploy
+- **Buse Hoca ayrıldı:** owner panelden "Pasife al" yaptı; doğrulandı — Auth `disabled`, staff `active:false`. Gelecek
+  dersi/açık vardiyası yoktu. Kişiye özel betik YAZILMADI (owner: "generic yapmalısın") — Personel ekranı bu işi yapıyor.
+- **Badenur Hoca:** hesabı owner/Işıl açacak (Personel → Ekle → Davet linki). **Resepsiyon hesabı personel EKLEYEMEZ**
+  (owner-only, bilinçli). Açılınca doğrula; eğitmensiz derslere atanması gerekecek.
+- **Resepsiyon Special:** pano 4 kutu + Üyeler listesi şifreli (ayrıntı OR-137). Açılış değeri owner'ın; değiştirilmedi.
+  Deneme: kilitliyken pano kutuları "Şifreli" yazar, tıklayınca şifre sorar; doğru şifre → sayfa yenilenir, rakamlar
+  gelir; 15 dk sonra yeniden kilitli. Üyeler → şifre ekranı. Üye kartı (takvimden) şifresiz açılır. Rapor PIN'i bu
+  kilidi AÇMAZ.
+
 ### 26 Kasım — Ayşenur Yılmaz: 9.11 4.500 ₺ deftere yazılmış, sisteme girilmemiş (owner) — CANLI
 - `tools/migration/aysenur-yilmaz-9-kasim-2026-11-26.ts`: nakit (önceki ödemeleri de nakit; owner'a söylendi), 9.11 18:54 (turnike girişi), Merkez Kasa, satış sal_01M6RQG50FME2C3T1YQTG34BFX'e → settled, borç 0.
 - ⚠️ Shell PATH: owner `.zshrc`'yi fnm'e (Node 24) çevirdi; pnpm artık `~/.local/share/fnm/node-versions/v24.22.0/installation/bin`'de. Arka plan komutlarında PATH'e ekle.

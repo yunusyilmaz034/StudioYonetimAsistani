@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { ActivityIcon, AlertTriangleIcon, BarChart3Icon, CalendarIcon, ClipboardCheckIcon, DoorOpenIcon, UsersIcon } from 'lucide-react'
+import { useState } from 'react'
+import { ActivityIcon, AlertTriangleIcon, BarChart3Icon, CalendarIcon, ClipboardCheckIcon, DoorOpenIcon, LockIcon, UsersIcon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PageHeader } from '@/components/ui/page-header'
 import { canSee } from '@/lib/permissions'
 import type { PrincipalRole } from '@studio/core'
@@ -19,6 +21,7 @@ import { ChurnPulse } from './churn-pulse'
 import { DailyChecklist } from './daily-checklist'
 import { PendingOnlineSales } from './pending-online-sales'
 import { LogoutButton } from './logout-button'
+import { ReportPinGate } from './reports/pin-gate'
 
 // The dashboard renders the REGISTRY. It does not know what a widget contains — which is what makes
 // a widget addable, reorderable, and (v1.30) readable by the AI Studio Manager through the same
@@ -35,8 +38,13 @@ export function DashboardScreen({
   eksikListeler = [],
   role,
   roleLabel,
+  lockedWidgets = [],
+  deskPinDefault = false,
 }: {
   data: OwnerDashboard
+  /** Resepsiyon Special kapalıyken kilitli kutular. Sayıları sunucuda zaten sıfırlanmış geliyor. */
+  lockedWidgets?: readonly string[]
+  deskPinDefault?: boolean
   todayOps: TodayOps
   advisorItems: readonly AdvisorItem[]
   /** Tikleneli bir hafta olmamış, bu yüzden listede olmayan iş sayısı. Sıfırsa hiç yazılmaz. */
@@ -52,6 +60,7 @@ export function DashboardScreen({
   const canOpen = (href: string): boolean =>
     href.startsWith('/insights') ? canSee(role, '/analytics') : true
 
+  const [pinOpen, setPinOpen] = useState(false)
   const presented = WIDGETS.map((w) => ({ w, p: w.present(data) }))
   const metrics = presented.filter((x) => x.w.kind === 'metric')
   // PF-41 — a list with nothing in it does not earn a card. Six cards, three of them saying "there
@@ -126,6 +135,23 @@ export function DashboardScreen({
         <div className="flex flex-wrap gap-2">
           {metrics.map(({ w, p }) => {
             const Icon = WIDGET_ICON[w.id]
+            // Kilitli kutu sıfır YAZMAZ — "0 ₺" ile "gösterilmiyor" aynı şey değil. Tıklamak şifreyi sorar.
+            if (lockedWidgets.includes(w.id)) {
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => setPinOpen(true)}
+                  className="flex min-w-[9.5rem] flex-1 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left transition-colors hover:border-primary/40 hover:bg-primary-soft/20"
+                >
+                  {Icon ? <Icon className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{w.title}</span>
+                  <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
+                    <LockIcon className="size-3.5" /> Şifreli
+                  </span>
+                </button>
+              )
+            }
             return (
               <Link
                 key={w.id}
@@ -143,6 +169,17 @@ export function DashboardScreen({
           })}
         </div>
       </Section>
+      {pinOpen ? (
+        <Dialog open onOpenChange={(o) => !o && setPinOpen(false)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Resepsiyon Special</DialogTitle>
+              <DialogDescription>Devam etmek için şifreyi girin.</DialogDescription>
+            </DialogHeader>
+            <ReportPinGate kind="desk" varsayilan={deskPinDefault} title="Resepsiyon Special" onUnlocked={() => window.location.reload()} />
+          </DialogContent>
+        </Dialog>
+      ) : null}
 
       <Section title="İzlenecekler">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

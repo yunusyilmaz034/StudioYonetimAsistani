@@ -356,6 +356,7 @@ export function SettingsScreen({
           {/* Rapor PIN'i — en üstte, çünkü bir güvenlik ayarının aranması gereken bir ayar olmaması
               gerekir. PIN gösterilmez, yalnızca değiştirilir (owner, 2026-09-30). */}
           <ReportPinPanel canEdit={canManage} />
+          <ReportPinPanel canEdit={canManage} kind="desk" />
 
           {/* ── Şirket ────────────────────────────────────────────────────────────────────────── */}
           <Section title="Şirket bilgileri" hint="Makbuzda, e-postada ve ileride e-faturada görünecek olanlar.">

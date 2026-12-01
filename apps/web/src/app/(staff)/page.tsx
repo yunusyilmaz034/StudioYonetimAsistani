@@ -15,6 +15,8 @@ import { onlinePaymentAdvisorItems } from '@/server/online-payment-checklist'
 import { inviteAdvisorItems } from '@/server/invite-checklist'
 import { loadRecentNotes, loadSnoozedItemIds } from '@/server/checklist-snooze'
 import { loadTodayOps } from '@/server/today-ops'
+import { pinIsDefault, pinUnlocked } from '@/server/report-pin'
+import { DESK_LOCKED_WIDGETS, redactDeskLocked } from '@/lib/widgets/desk-lock'
 
 import { DashboardScreen } from './dashboard-screen'
 
@@ -90,9 +92,16 @@ export default async function HomePage() {
       return not ? { ...it, lastNote: not } : it
     })
   const snoozedCount = allItems.length - advisorItems.length
+  // RESEPSİYON SPECIAL (owner, 2026-12-01): anlaşılan tutar, kasaya giren, açık bakiye ve paketi olan
+  // üye sayısı şifre arkasında. Kilit SUNUCUDA: kapalıyken o sayılar tarayıcıya hiç gitmiyor — kutuyu
+  // gizlemek, rakamı sayfanın kaynağında bırakmak olurdu. Her rol için aynı soru.
+  const sid = ctx.studioId as string
+  const deskOpen = await pinUnlocked('desk', sid, String(ctx.actor.id))
   return (
     <DashboardScreen
-      data={data}
+      data={deskOpen ? data : redactDeskLocked(data)}
+      lockedWidgets={deskOpen ? [] : DESK_LOCKED_WIDGETS}
+      deskPinDefault={deskOpen ? false : await pinIsDefault('desk', sid)}
       todayOps={todayOps}
       advisorItems={advisorItems}
       snoozedCount={snoozedCount}
