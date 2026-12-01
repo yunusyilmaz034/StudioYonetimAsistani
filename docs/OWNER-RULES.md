@@ -2635,13 +2635,15 @@ sohbet silinmez, hattan ve panodan (sıcak adaylar, cevap bekleyenler) çekilir,
 
 Owner: *"buraları da resepsiyon şifreli olarak görsün, onun da şifresi ayrı olsun, şu anda default 112233 … görmesini
 istemediğim şey üye sayısı, açık bakiye, anlaşılan tutar ve kasaya giren; üyeler sayfasına da bu şifre ile girebilsin."*
-**Kural:** Genel Görünüm'deki **anlaşılan tutar · kasaya giren · açık bakiye · paketi olan üye** kutuları ve **Üyeler
-listesi** (`/members`) Resepsiyon Special ister. **Tek üyenin kartı (`/members/[id]`) açık** — masa oradan satış/ödeme
+**Kural:** Genel Görünüm'deki **anlaşılan tutar · kasaya giren · açık bakiye · paketi olan üye** kutuları ister. **Üyeler listesi** (`/members`) şifresiz açılır — arama, filtreler,
+"Yeni Üye" çalışır — ama **toplam üye sayısı ve filtre sayıları** gizlidir; "Sayıları göster" şifreyi sorar (owner,
+aynı gün düzeltti: *"yeni üye ekleme sayfası da şifreli oldu, o olmasın"* → *"üye listesini de görsün ama üstteki
+filtreleri, toplam sayıyı şifre ile görebilsin"*). Satırlar görünür olduğundan bu bir göz kilidi, veri kilidi değil. **Tek üyenin kartı (`/members/[id]`) açık** — masa oradan satış/ödeme
 yapıyor (owner seçimi: "sadece liste"). Şifre **herkese** sorulur, rolden bağımsız (owner seçimi): masadaki açık oturum
 çoğu zaman owner'ın (resepsiyon hesabı Temmuz'dan beri kullanılmamış), OR-117'deki gerekçenin aynısı.
 **Mekanizma OR-117'nin AYNISI, sır AYRI:** `server/report-pin.ts` artık kilit türü alıyor (`'report' | 'desk'`) — ayrı
 belge (`secrets/deskPin`), ayrı çerez, ayrı HMAC alanı, 15 dk, 10 dakikada 5 deneme, değişince e-posta. Biri ötekini
-açmaz. Kilit **sunucuda**: kapalıyken sayılar sıfırlanmış gider (`lib/widgets/desk-lock.ts`), liste hiç okunmaz.
+açmaz. Kilit **sunucuda**: kapalıyken sayılar sıfırlanmış gider (`lib/widgets/desk-lock.ts`), 
 Hangi kutuların kilitli olduğu bir LİSTE (`DESK_LOCKED_WIDGETS`) — kutu eklemek bir satır. Ayarlar → Genel'de "Rapor
 PIN'i"nin altında **"Resepsiyon Special"** kartı: gösterilmez, yalnızca değiştirilir (owner). Açılış değeri owner'ın
 verdiği; "sonra değiştiririz" dedi — **değiştirilene kadar kart uyarı gösterir.**

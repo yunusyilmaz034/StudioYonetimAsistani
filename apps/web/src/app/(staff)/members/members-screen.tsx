@@ -4,11 +4,12 @@ import { foldTr } from '@/lib/fold-tr'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowDownUpIcon, PlusIcon, SearchIcon, SendIcon, UsersIcon } from 'lucide-react'
+import { ArrowDownUpIcon, LockIcon, PlusIcon, SearchIcon, SendIcon, UsersIcon } from 'lucide-react'
 
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/ui/page-header'
@@ -30,6 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
+import { ReportPinGate } from '../reports/pin-gate'
 import { MemberForm } from './member-form'
 
 // Only the tombstone needs its own word here — the three living states come from STATE_LABEL, which
@@ -123,12 +125,24 @@ export function MembersScreen({
   members,
   defaultBranchId,
   initialCreate = false,
+  countsLocked = false,
+  deskPinDefault = false,
 }: {
   members: readonly MemberRow[]
   defaultBranchId: string | null
   initialCreate?: boolean
+  /**
+   * Resepsiyon Special kapalı ([[OR-137]]): liste ve filtreler ÇALIŞIR, ama toplam üye sayısı ve
+   * filtrelerin sayıları gösterilmez (owner, 2026-12-01: "üye listesini de görsün ama üstteki filtreleri,
+   * toplam sayıyı şifre ile görebilsin").
+   */
+  countsLocked?: boolean
+  deskPinDefault?: boolean
 }) {
   const router = useRouter()
+  const [pinOpen, setPinOpen] = useState(false)
+  // Kilitliyken sayı yerine HİÇBİR ŞEY yazılır — "0" ya da "•" bir sayı gibi okunur.
+  const sayi = (v: number): number | null => (countsLocked ? null : v)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<MemberFilter>('all')
   // Bitecek / Kredisi azalan'ın alt ayrımı (owner, 2026-11-03). null = hepsi. Ana süzgeç değişince sıfırlanır.
@@ -223,7 +237,7 @@ export function MembersScreen({
     <main className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Üyeler"
-        description={`${members.length} üye`}
+        description={countsLocked ? 'Üye listesi' : `${members.length} üye`}
         actions={
           <div className="flex gap-2">
             {/* The portal rollout lives one click from the member list — that is where reception
@@ -254,7 +268,7 @@ export function MembersScreen({
         </div>
         {searching ? (
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-            {filtered.length} / {members.length}
+            {countsLocked ? filtered.length : `${filtered.length} / ${members.length}`}
           </span>
         ) : null}
         {/* Sort toggle (PF-33): default newest, one tap to A–Z. */}
@@ -291,10 +305,30 @@ export function MembersScreen({
             }`}
           >
             {f.label}
-            <span className="ml-1.5 tabular-nums opacity-70">{counts[f.id]}</span>
+            {sayi(counts[f.id]) !== null ? <span className="ml-1.5 tabular-nums opacity-70">{counts[f.id]}</span> : null}
           </button>
         ))}
+        {countsLocked ? (
+          <button
+            type="button"
+            onClick={() => setPinOpen(true)}
+            className="flex min-h-9 items-center gap-1 rounded-full border border-dashed border-border px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <LockIcon className="size-3.5" /> Sayıları göster
+          </button>
+        ) : null}
       </div>
+      {pinOpen ? (
+        <Dialog open onOpenChange={(o) => !o && setPinOpen(false)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Resepsiyon Special</DialogTitle>
+              <DialogDescription>Sayıları görmek için şifreyi girin.</DialogDescription>
+            </DialogHeader>
+            <ReportPinGate kind="desk" varsayilan={deskPinDefault} title="Üye sayıları" onUnlocked={() => window.location.reload()} />
+          </DialogContent>
+        </Dialog>
+      ) : null}
 
       {altTurler.length > 0 ? (
         <div className="-mt-1 flex flex-wrap items-center gap-2">
@@ -309,7 +343,7 @@ export function MembersScreen({
               }`}
             >
               {k ? KIND_LABEL[k] : 'Hepsi'}
-              <span className="ml-1.5 tabular-nums opacity-70">{n}</span>
+              {sayi(n) !== null ? <span className="ml-1.5 tabular-nums opacity-70">{n}</span> : null}
             </button>
           ))}
         </div>
@@ -328,7 +362,7 @@ export function MembersScreen({
               }`}
             >
               {ad ?? 'Hepsi'}
-              <span className="ml-1.5 tabular-nums opacity-70">{n}</span>
+              {sayi(n) !== null ? <span className="ml-1.5 tabular-nums opacity-70">{n}</span> : null}
             </button>
           ))}
         </div>
@@ -444,9 +478,11 @@ export function MembersScreen({
           {filtered.length > PAGE_SIZE ? (
             <div className="flex flex-col items-center gap-2 pt-1 sm:flex-row sm:justify-between">
               <span className="text-xs tabular-nums text-muted-foreground">
-                {showAll
-                  ? `${filtered.length} üye`
-                  : `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(currentPage * PAGE_SIZE, filtered.length)} / ${filtered.length}`}
+                {countsLocked
+                  ? `Sayfa ${currentPage}`
+                  : showAll
+                    ? `${filtered.length} üye`
+                    : `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(currentPage * PAGE_SIZE, filtered.length)} / ${filtered.length}`}
               </span>
               {!showAll && pageCount > 1 ? (
                 <div className="flex items-center gap-1">

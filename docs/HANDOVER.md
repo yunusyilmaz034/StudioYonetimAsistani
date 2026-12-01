@@ -138,9 +138,9 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   dersi/açık vardiyası yoktu. Kişiye özel betik YAZILMADI (owner: "generic yapmalısın") — Personel ekranı bu işi yapıyor.
 - **Badenur Hoca:** hesabı owner/Işıl açacak (Personel → Ekle → Davet linki). **Resepsiyon hesabı personel EKLEYEMEZ**
   (owner-only, bilinçli). Açılınca doğrula; eğitmensiz derslere atanması gerekecek.
-- **Resepsiyon Special:** pano 4 kutu + Üyeler listesi şifreli (ayrıntı OR-137). Açılış değeri owner'ın; değiştirilmedi.
+- **Resepsiyon Special:** pano 4 kutu + Üyeler'de toplam/filtre SAYILARI şifreli; liste ve Yeni Üye şifresiz (OR-137). Açılış değeri owner'ın; değiştirilmedi.
   Deneme: kilitliyken pano kutuları "Şifreli" yazar, tıklayınca şifre sorar; doğru şifre → sayfa yenilenir, rakamlar
-  gelir; 15 dk sonra yeniden kilitli. Üyeler → şifre ekranı. Üye kartı (takvimden) şifresiz açılır. Rapor PIN'i bu
+  gelir; 15 dk sonra yeniden kilitli. Üyeler → liste açılır, sayılar yok, "Sayıları göster" şifre sorar. Üye kartı (takvimden) şifresiz açılır. Rapor PIN'i bu
   kilidi AÇMAZ.
 
 ### 26 Kasım — Ayşenur Yılmaz: 9.11 4.500 ₺ deftere yazılmış, sisteme girilmemiş (owner) — CANLI
