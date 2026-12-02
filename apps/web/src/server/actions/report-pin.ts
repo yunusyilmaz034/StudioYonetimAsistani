@@ -2,7 +2,7 @@
 
 import { requireTenantContext } from '../auth'
 import { allowRate } from '../rate-limit'
-import { changePin, changeReportPin, lockReports, pinIsDefault, reportPinIsDefault, unlockPin, unlockReports, verifyPin, verifyReportPin } from '../report-pin'
+import { changePin, changeReportPin, lockPin, lockReports, pinIsDefault, reportPinIsDefault, unlockPin, unlockReports, verifyPin, verifyReportPin } from '../report-pin'
 
 // Rapor PIN'inin dış kapısı. Üç iş: kilidi aç, kilitle, PIN'i değiştir.
 //
@@ -79,4 +79,11 @@ export async function changeDeskPinAction(input: unknown): Promise<{ ok: true } 
     typeof p.current === 'string' ? p.current : '',
     typeof p.next === 'string' ? p.next : '',
   )
+}
+
+/** "Kilitle" (owner, 2026-12-02): açılan kilidi 15 dakikayı beklemeden kapatır. Şifre gerekmez — kapatmak erişim vermez. */
+export async function lockDeskAction(): Promise<{ ok: true }> {
+  await requireTenantContext(DESK)
+  await lockPin('desk')
+  return { ok: true }
 }

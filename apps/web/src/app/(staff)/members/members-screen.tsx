@@ -4,7 +4,7 @@ import { foldTr } from '@/lib/fold-tr'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowDownUpIcon, LockIcon, PlusIcon, SearchIcon, SendIcon, UsersIcon } from 'lucide-react'
+import { ArrowDownUpIcon, LockIcon, LockOpenIcon, PlusIcon, SearchIcon, SendIcon, UsersIcon } from 'lucide-react'
 
 
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/table'
 
 import { ReportPinGate } from '../reports/pin-gate'
+import { lockDeskAction } from '@/server/actions/report-pin'
 import { MemberForm } from './member-form'
 
 // Only the tombstone needs its own word here — the three living states come from STATE_LABEL, which
@@ -316,7 +317,16 @@ export function MembersScreen({
           >
             <LockIcon className="size-3.5" /> Sayıları göster
           </button>
-        ) : null}
+        ) : (
+          // Açıkken kapatma (owner, 2026-12-02) — 15 dakikayı beklemeden sayıları yeniden gizler.
+          <button
+            type="button"
+            onClick={() => void lockDeskAction().then(() => window.location.reload())}
+            className="flex min-h-9 items-center gap-1 rounded-full border border-dashed border-border px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <LockOpenIcon className="size-3.5" /> Kilitle
+          </button>
+        )}
       </div>
       {pinOpen ? (
         <Dialog open onOpenChange={(o) => !o && setPinOpen(false)}>

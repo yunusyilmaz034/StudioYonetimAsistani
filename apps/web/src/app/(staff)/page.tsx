@@ -101,6 +101,7 @@ export default async function HomePage() {
     <DashboardScreen
       data={deskOpen ? data : redactDeskLocked(data)}
       lockedWidgets={deskOpen ? [] : DESK_LOCKED_WIDGETS}
+      deskOpen={deskOpen}
       deskPinDefault={deskOpen ? false : await pinIsDefault('desk', sid)}
       todayOps={todayOps}
       advisorItems={advisorItems}

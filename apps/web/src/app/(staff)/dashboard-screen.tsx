@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { ActivityIcon, AlertTriangleIcon, BarChart3Icon, CalendarIcon, ClipboardCheckIcon, DoorOpenIcon, LockIcon, UsersIcon } from 'lucide-react'
+import { ActivityIcon, AlertTriangleIcon, BarChart3Icon, CalendarIcon, ClipboardCheckIcon, DoorOpenIcon, LockIcon, LockOpenIcon, UsersIcon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,7 @@ import { DailyChecklist } from './daily-checklist'
 import { PendingOnlineSales } from './pending-online-sales'
 import { LogoutButton } from './logout-button'
 import { ReportPinGate } from './reports/pin-gate'
+import { lockDeskAction } from '@/server/actions/report-pin'
 
 // The dashboard renders the REGISTRY. It does not know what a widget contains — which is what makes
 // a widget addable, reorderable, and (v1.30) readable by the AI Studio Manager through the same
@@ -40,7 +41,10 @@ export function DashboardScreen({
   roleLabel,
   lockedWidgets = [],
   deskPinDefault = false,
+  deskOpen = false,
 }: {
+  /** Resepsiyon Special şu an açık mı — "Kilitle" düğmesi bunu gösterir (owner, 2026-12-02). */
+  deskOpen?: boolean
   data: OwnerDashboard
   /** Resepsiyon Special kapalıyken kilitli kutular. Sayıları sunucuda zaten sıfırlanmış geliyor. */
   lockedWidgets?: readonly string[]
@@ -131,7 +135,27 @@ export function DashboardScreen({
           and a tile is the loudest thing this screen can spend on one. Same widgets, same order,
           same links: one dense row instead. A widget that WANTS attention still says so — it keeps
           its outline and moves nothing else. */}
-      <Section title="Bugün">
+      {/* Kilit simgesi (owner, 2026-12-02): "bir yere kilit simgesi koy, kilit açtıktan sonra kapat diyince
+          kapatsın". Kapalıyken şifreyi sorar; açıkken 15 dakikayı beklemeden kilitler. */}
+      <Section
+        title="Bugün"
+        actions={
+          deskOpen ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void lockDeskAction().then(() => window.location.reload())}
+              title="Şifreli bilgileri yeniden gizle"
+            >
+              <LockOpenIcon /> Kilitle
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => setPinOpen(true)} title="Resepsiyon Special ile aç">
+              <LockIcon /> Kilidi aç
+            </Button>
+          )
+        }
+      >
         <div className="flex flex-wrap gap-2">
           {metrics.map(({ w, p }) => {
             const Icon = WIDGET_ICON[w.id]
