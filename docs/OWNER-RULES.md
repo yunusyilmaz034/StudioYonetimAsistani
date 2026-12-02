@@ -2642,7 +2642,7 @@ filtreleri, toplam sayıyı şifre ile görebilsin"*). Satırlar görünür oldu
 yapıyor (owner seçimi: "sadece liste"). Şifre **herkese** sorulur, rolden bağımsız (owner seçimi): masadaki açık oturum
 çoğu zaman owner'ın (resepsiyon hesabı Temmuz'dan beri kullanılmamış), OR-117'deki gerekçenin aynısı.
 **Mekanizma OR-117'nin AYNISI, sır AYRI:** `server/report-pin.ts` artık kilit türü alıyor (`'report' | 'desk'`) — ayrı
-belge (`secrets/deskPin`), ayrı çerez, ayrı HMAC alanı, 15 dk, 10 dakikada 5 deneme, değişince e-posta. Biri ötekini
+belge (`secrets/deskPin`), ayrı çerez, ayrı HMAC alanı, **5 dk** (owner 2.12: "15 dk çokmuş"; rapor PIN'i 15 dk kalır), 10 dakikada 5 deneme, değişince e-posta. Biri ötekini
 açmaz. Kilit **sunucuda**: kapalıyken sayılar sıfırlanmış gider (`lib/widgets/desk-lock.ts`), 
 Hangi kutuların kilitli olduğu bir LİSTE (`DESK_LOCKED_WIDGETS`) — kutu eklemek bir satır. Ayarlar → Genel'de "Rapor
 PIN'i"nin altında **"Resepsiyon Special"** kartı: gösterilmez, yalnızca değiştirilir (owner). Açılış değeri owner'ın

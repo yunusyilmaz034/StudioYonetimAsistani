@@ -50,17 +50,17 @@ interface PinSpec {
   readonly bootstrap: string
   /** E-postada ve ayarlarda geçen ad. */
   readonly label: string
+  /** Kilidin açık kaldığı süre. Kısa: masadan kalkıldığında ekran kendiliğinden kapansın. */
+  readonly unlockMs: number
 }
 
 const PINS: Record<PinKind, PinSpec> = {
-  report: { doc: 'reportPin', cookie: 'report_unlock', domain: '::report-pin', bootstrap: '156211', label: 'Rapor PIN’i' },
+  report: { doc: 'reportPin', cookie: 'report_unlock', domain: '::report-pin', bootstrap: '156211', label: 'Rapor PIN’i', unlockMs: 15 * 60 * 1000 },
   // Panodaki para/üye sayısı kutuları ve Üyeler listesi (owner, 2026-12-01). Açılış değeri owner'ın:
   // "şu anda default olarak 112233 koy, sonra değiştiririz".
-  desk: { doc: 'deskPin', cookie: 'desk_unlock', domain: '::desk-pin', bootstrap: '112233', label: 'Resepsiyon Special' },
+  // 5 dakika (owner, 2026-12-02: "15 dk çokmuş, onu 5 dk indir") — masada bakılıp geçilen rakamlar.
+  desk: { doc: 'deskPin', cookie: 'desk_unlock', domain: '::desk-pin', bootstrap: '112233', label: 'Resepsiyon Special', unlockMs: 5 * 60 * 1000 },
 }
-
-/** Kilidin açık kaldığı süre. Kısa: masadan kalkıldığında ekran kendiliğinden kapansın. */
-const UNLOCK_MS = 15 * 60 * 1000
 
 const key = (kind: PinKind): string => `${qrSigningSecret()}${PINS[kind].domain}`
 
@@ -111,14 +111,14 @@ const sign = (kind: PinKind, studioId: string, uid: string, exp: number): string
   createHmac('sha256', key(kind)).update(`${studioId}|${uid}|${exp}`).digest('hex')
 
 export async function unlockPin(kind: PinKind, studioId: string, uid: string): Promise<void> {
-  const exp = Date.now() + UNLOCK_MS
+  const exp = Date.now() + PINS[kind].unlockMs
   const store = await cookies()
   store.set(PINS[kind].cookie, `${exp}.${sign(kind, studioId, uid, exp)}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: Math.floor(UNLOCK_MS / 1000),
+    maxAge: Math.floor(PINS[kind].unlockMs / 1000),
   })
 }
 

@@ -91,7 +91,7 @@ export function ReportPinGate({
       </Button>
 
       <p className="text-xs text-muted-foreground">
-        Kilit on beş dakika açık kalır, sonra yeniden sorar. {kind === 'desk' ? 'Şifreyi' : 'PIN’i'} Ayarlar → Genel
+        Kilit {kind === 'desk' ? 'beş' : 'on beş'} dakika açık kalır, sonra yeniden sorar. {kind === 'desk' ? 'Şifreyi' : 'PIN’i'} Ayarlar → Genel
         bölümünden değiştirebilirsin.
       </p>
 
