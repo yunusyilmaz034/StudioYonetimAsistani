@@ -133,6 +133,15 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 4 Aralık — WhatsApp asistanına aralık kampanyası öğretildi (owner) — CANLI (veri, deploy yok)
+- `settings/ai`: `campaign` yeniden yazıldı; `priceList` (12 Aylık eski "+1 ay hediye +1 ay dondurma" → "+3 ay hediye", kampanya notları) ve
+  `policies` (pilateste YALNIZCA 8 ders/30 gün; 16 ve 24 ders satışta değil; "taksiti SEN açma" kuralına kampanya istisnası) uyumlandı.
+- Kampanya: Fitness 3 Aylık 9.500 (+1 ay) · 6 Aylık 14.000 (+2 ay) · 12 Aylık 22.000 (+3 ay), hepsi kredi kartına 3 taksit.
+  Pilates 8 ders 5.000 + 1 ders hediye, kart geçer. Hibrit: kampanya yok, kart geçer. Ödeme detayı → resepsiyon (0533 199 41 23, [[DEVRET:SATIS]]).
+  Sabit cümle: "Kampanyamız sınırlı süre için sınırlı kontenjana sahiptir 🌸" — bitiş tarihi YOK (owner vermedi).
+- Eski üç alan yedeği yalnız bu makinede (oturum scratchpad'i); geri dönüş gerekirse owner'a sor.
+- Kampanya bitince: `campaign` boşaltılır + `priceList`'teki "KAMPANYA:" ekleri ve `policies` istisnası geri alınır.
+
 ### 4 Aralık — Panoda "Açık / Kapalı" rozeti, turnike sinyalinden ([[OR-138]]) (owner) — commit'li, GECE deploy
 - Pano → "Bugün" başlığının yanında, Kilitle düğmesinin solunda (kutu satırında DEĞİL: satıra girince kutular kaydı, masa Kasa yerine Satış'a tıkladı): 🟢 **Açık · açılış 09:59** / 🔴 **Kapalı · 09:59 – 21:03** / 🔴 **Kapalı · bugün açılmadı**. Dakikada bir tazelenir.
 - Kaynak: cihaz kaydındaki `lastSeenAt` (her ~25 sn) + yeni `onlineSince` (3 saatten uzun sessizlikten sonraki ilk kod isteği). Olay yazmaz; `branch.isOpen` (giriş kilidi) ile **bağı yok**.
