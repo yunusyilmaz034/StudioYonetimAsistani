@@ -37,3 +37,5 @@ export {
   type CrossTurnstileResult,
 } from './application/turnstile'
 export type { TurnstileCode, TurnstileDevice, TurnstileDirection } from './domain/types'
+// Stüdyo açık mı — turnike sinyalinden çıkarılan GÖSTERGE (owner, 2026-12-04). Giriş kilidine bağlı değil.
+export { DEVICE_OFFLINE_AFTER_MS, studioOpenState, type DeviceSignal, type StudioOpenState } from './domain/open-state'

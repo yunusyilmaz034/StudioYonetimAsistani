@@ -15,6 +15,7 @@ import { onlinePaymentAdvisorItems } from '@/server/online-payment-checklist'
 import { inviteAdvisorItems } from '@/server/invite-checklist'
 import { loadRecentNotes, loadSnoozedItemIds } from '@/server/checklist-snooze'
 import { loadTodayOps } from '@/server/today-ops'
+import { loadStudioOpen, type StudioOpenView } from '@/server/studio-open'
 import { pinIsDefault, pinUnlocked } from '@/server/report-pin'
 import { DESK_LOCKED_WIDGETS, redactDeskLocked } from '@/lib/widgets/desk-lock'
 
@@ -97,11 +98,17 @@ export default async function HomePage() {
   // gizlemek, rakamı sayfanın kaynağında bırakmak olurdu. Her rol için aynı soru.
   const sid = ctx.studioId as string
   const deskOpen = await pinUnlocked('desk', sid, String(ctx.actor.id))
+  // Açık / kapalı rozeti (owner, 2026-12-04). Ek bilgi: gelmezse pano düşmez, rozet çizilmez.
+  const studioOpen: StudioOpenView | null = await loadStudioOpen(ctx, now).catch((e: unknown) => {
+    console.error('[dashboard] açık/kapalı durumu alınamadı', e)
+    return null
+  })
   return (
     <DashboardScreen
       data={deskOpen ? data : redactDeskLocked(data)}
       lockedWidgets={deskOpen ? [] : DESK_LOCKED_WIDGETS}
       deskOpen={deskOpen}
+      studioOpen={studioOpen}
       deskPinDefault={deskOpen ? false : await pinIsDefault('desk', sid)}
       todayOps={todayOps}
       advisorItems={advisorItems}

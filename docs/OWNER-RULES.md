@@ -2650,3 +2650,10 @@ verdiği; "sonra değiştiririz" dedi — **değiştirilene kadar kart uyarı g�
 **Kapsam dışı (bilinçli):** panodaki "Bekleyen ödemeler" listesi (kimin ne kadar borcu) ve üye kartındaki bakiye açık —
 istenmedi; istenirse aynı listeye eklenir.
 
+**OR-138 · Stüdyo "açık/kapalı" bilgisi turnikenin sinyalinden okunur; giriş kilidine dokunmaz.** (2026-12-04)
+Owner: *"turnike açıldığı zaman ve kapandığında aslında biz biliyoruz ki dükkan açıldı ve kapandı."* Ölçüldü: turnikeler
+kapanışta kapatılıyor (3 Aralık son sinyal 21:03, 4 Aralık ilk sinyal 09:59, arada sıfır istek). Kural: son 5 dakikada bir
+aktif turnikeden sinyal geldiyse **Açık**. Açılış = 3 saatten uzun sessizlikten sonraki ilk sinyal; kapanış = son sinyal;
+saatler yalnızca bugünse gösterilir. **`branch.isOpen`'a bağlanmaz** — o alan girişin kilidi; sessizliğe bağlansaydı bir
+internet kesintisi üyeleri kapıda bırakırdı. Bir çıkarımdır, gözlem değil: olay yazılmaz, rapora "kapandı" diye geçmez.
+Geçmiş açılış/kapanış raporu istenirse olay şeması owner onayı ister. Şifresiz (Resepsiyon Special dışında).

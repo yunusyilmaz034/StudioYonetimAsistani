@@ -23,6 +23,8 @@ import { PendingOnlineSales } from './pending-online-sales'
 import { LogoutButton } from './logout-button'
 import { ReportPinGate } from './reports/pin-gate'
 import { lockDeskAction } from '@/server/actions/report-pin'
+import type { StudioOpenView } from '@/server/studio-open'
+import { StudioOpenBadge } from './studio-open-badge'
 
 // The dashboard renders the REGISTRY. It does not know what a widget contains — which is what makes
 // a widget addable, reorderable, and (v1.30) readable by the AI Studio Manager through the same
@@ -42,7 +44,10 @@ export function DashboardScreen({
   lockedWidgets = [],
   deskPinDefault = false,
   deskOpen = false,
+  studioOpen = null,
 }: {
+  /** Turnike sinyalinden açık/kapalı (owner, 2026-12-04). `null`: alınamadı, rozet çizilmez. */
+  studioOpen?: StudioOpenView | null
   /** Resepsiyon Special şu an açık mı — "Kilitle" düğmesi bunu gösterir (owner, 2026-12-02). */
   deskOpen?: boolean
   data: OwnerDashboard
@@ -157,6 +162,8 @@ export function DashboardScreen({
         }
       >
         <div className="flex flex-wrap gap-2">
+          {/* İlk kutu: stüdyo açık mı (owner, 2026-12-04). Şifresiz — kapının açık olduğu sır değil. */}
+          {studioOpen ? <StudioOpenBadge initial={studioOpen} /> : null}
           {metrics.map(({ w, p }) => {
             const Icon = WIDGET_ICON[w.id]
             // Kilitli kutu sıfır YAZMAZ — "0 ₺" ile "gösterilmiyor" aynı şey değil. Tıklamak şifreyi sorar.

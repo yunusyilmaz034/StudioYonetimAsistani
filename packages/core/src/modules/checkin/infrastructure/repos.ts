@@ -41,14 +41,14 @@ export class FirestoreCheckinRepository implements CheckinRepository {
   async getDevice(ctx: TenantContext, deviceId: DeviceId): Promise<TurnstileDevice | null> {
     const s = await this.col(ctx.studioId, 'devices').doc(deviceId).get()
     const d = s.data()
-    return d ? ({ ...(d as TurnstileDevice), id: deviceId, lastSeenAt: d.lastSeenAt ? instant(d.lastSeenAt.toMillis()) : null, createdAt: instant(d.createdAt.toMillis()) }) : null
+    return d ? ({ ...(d as TurnstileDevice), id: deviceId, lastSeenAt: d.lastSeenAt ? instant(d.lastSeenAt.toMillis()) : null, onlineSince: d.onlineSince ? instant(d.onlineSince.toMillis()) : null, createdAt: instant(d.createdAt.toMillis()) }) : null
   }
 
   async listDevices(ctx: TenantContext): Promise<readonly TurnstileDevice[]> {
     const snap = await this.col(ctx.studioId, 'devices').get()
     return snap.docs.map((doc) => {
       const d = doc.data()
-      return { ...(d as TurnstileDevice), id: doc.id as DeviceId, lastSeenAt: d.lastSeenAt ? instant(d.lastSeenAt.toMillis()) : null, createdAt: instant(d.createdAt.toMillis()) }
+      return { ...(d as TurnstileDevice), id: doc.id as DeviceId, lastSeenAt: d.lastSeenAt ? instant(d.lastSeenAt.toMillis()) : null, onlineSince: d.onlineSince ? instant(d.onlineSince.toMillis()) : null, createdAt: instant(d.createdAt.toMillis()) }
     })
   }
 
@@ -57,6 +57,7 @@ export class FirestoreCheckinRepository implements CheckinRepository {
       {
         ...device,
         lastSeenAt: device.lastSeenAt === null ? null : Timestamp.fromMillis(device.lastSeenAt),
+        ...(device.onlineSince != null ? { onlineSince: Timestamp.fromMillis(device.onlineSince) } : {}),
         createdAt: Timestamp.fromMillis(device.createdAt),
       },
       { merge: true },
@@ -70,6 +71,7 @@ export class FirestoreCheckinRepository implements CheckinRepository {
       {
         ...device,
         lastSeenAt: device.lastSeenAt === null ? null : Timestamp.fromMillis(device.lastSeenAt),
+        ...(device.onlineSince != null ? { onlineSince: Timestamp.fromMillis(device.onlineSince) } : {}),
         createdAt: Timestamp.fromMillis(device.createdAt),
       },
       { merge: true },

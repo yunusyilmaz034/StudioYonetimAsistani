@@ -60,6 +60,11 @@ export interface TurnstileDevice {
   readonly currentCode?: string | null
   /** Firmware v1.4'ten itibaren her kod isteğiyle gelen ölçüm (2026-09-14). Eski firmware göndermez. */
   readonly telemetry?: DeviceTelemetry | null
+  /**
+   * Bu oturumun ilk sinyali (owner, 2026-12-04) — panodaki "açılış 09:59". Uzun bir sessizlikten sonraki ilk kod
+   * isteğinde yazılır (`nextOnlineSince`). Telemetri, `lastSeenAt` gibi: olay yazmaz, hiçbir kilidi açmaz. Eski belgelerde yok.
+   */
+  readonly onlineSince?: Instant | null
   readonly name: string // "Giriş turnikesi" — for the panel, never shown to a member
   /**
    * SHA-256 of the device's secret. The secret itself is shown ONCE at pairing and never stored:

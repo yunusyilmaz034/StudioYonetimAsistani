@@ -18,6 +18,7 @@ import type { CheckinDeps, StaffCrossingPort, StaffCrossingSummary } from './por
 import { available, entriesUsed, type Entitlement } from '../../entitlements'
 import { entryRefusalReason, type EntryRight } from '../domain/entry-gate'
 import { decideTurnstileReopen } from '../domain/reopen'
+import { nextOnlineSince } from '../domain/open-state'
 import { EARLY_ARRIVAL_MS, commitCheckIn, prepareCheckIn } from './checkin'
 
 // ── TURNSTILE (v1.33) ────────────────────────────────────────────────────────────────────────
@@ -79,6 +80,8 @@ export async function issueTurnstileCode(
   // (2026-09-14, "hoş geldin dedi kol dönmedi").
   await deps.repo.saveDevice(ctx, {
     ...device,
+    // Açılış saati (owner, 2026-12-04): uzun sessizlikten sonraki ilk istek yeni bir açılıştır. Ayrı yazım yok.
+    onlineSince: nextOnlineSince(device.lastSeenAt, device.onlineSince, now),
     lastSeenAt: now,
     currentCode: code.code,
     // Ölçüm ayrı bir yazım değil: cihaz kaydı zaten her kod isteğinde yazılıyor.

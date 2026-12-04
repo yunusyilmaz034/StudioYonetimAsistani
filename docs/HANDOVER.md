@@ -133,6 +133,13 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 4 Aralık — Panoda "Açık / Kapalı" rozeti, turnike sinyalinden ([[OR-138]]) (owner) — commit'li, GECE deploy
+- Pano → "Bugün" bölümünün ilk kutusu: 🟢 **Açık · açılış 09:59** / 🔴 **Kapalı · 09:59 – 21:03** / 🔴 **Kapalı · bugün açılmadı**. Dakikada bir tazelenir.
+- Kaynak: cihaz kaydındaki `lastSeenAt` (her ~25 sn) + yeni `onlineSince` (3 saatten uzun sessizlikten sonraki ilk kod isteği). Olay yazmaz; `branch.isOpen` (giriş kilidi) ile **bağı yok**.
+- **İlk doğru açılış saati deploy'dan SONRAKİ ilk sabah.** Gündüz deploy edilirse o günkü "açılış" deploy anı görünür (eski belgelerde alan yok).
+- Deneme: sabah turnike açıldıktan sonra panoda "Açık · açılış HH:MM" (cihazın ilk sinyaline ±1 dk). Akşam turnike kapandıktan 5–6 dk sonra, sayfa yenilenmeden "Kapalı · 09:59 – 21:03". Ertesi sabah turnike açılmadan önce "Kapalı · bugün açılmadı" (dünün saati görünmemeli).
+- SIRADA: üye uygulaması ana sayfasında aynı bilgi (mobil sürüm + mağaza). Uygulamada eşik 10 dk önerildi.
+
 ### 1 Aralık — Eğitmen değişimi + "Resepsiyon Special" şifresi ([[OR-137]]) (owner) — commit'li, GECE deploy
 - **Buse Hoca ayrıldı:** owner panelden "Pasife al" yaptı; doğrulandı — Auth `disabled`, staff `active:false`. Gelecek
   dersi/açık vardiyası yoktu. Kişiye özel betik YAZILMADI (owner: "generic yapmalısın") — Personel ekranı bu işi yapıyor.
