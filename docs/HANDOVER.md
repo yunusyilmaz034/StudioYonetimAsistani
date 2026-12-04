@@ -141,8 +141,14 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Sabit cümle: "Kampanyamız sınırlı süre için sınırlı kontenjana sahiptir 🌸" — bitiş tarihi YOK (owner vermedi).
 - Eski üç alan yedeği yalnız bu makinede (oturum scratchpad'i); geri dönüş gerekirse owner'a sor.
 - Kampanya bitince: `campaign` boşaltılır + `priceList`'teki "KAMPANYA:" ekleri ve `policies` istisnası geri alınır.
+- AÇIK SORULAR (owner'a soruldu, cevap yok): 12 Aylık'taki dondurma hakkı sürüyor mu (kaldırıldı)? Kampanya bitiş tarihi?
+- Henüz canlı deneme yapılmadı. Deneme: gizli listede OLMAYAN numaradan "fiyat alabilir miyim" → 12 Aylık önde, taksit+hediye, sınırlı cümlesi;
+  "taksit tutarı ne kadar" → resepsiyon numarası.
+- PayTR panelinde peşin fiyatına 3 taksit alt sınırı ≥9.500 TL olmalı (owner ayarlar); 6 taksit artık gerekmiyor.
+- Reklam testi (aynı gün): Işıl'ın denemesi panele düşmedi çünkü numarası `ignoredContacts`'ta (OR-135) — webhook sağlam,
+  aynı gün 3 reklam sohbeti AI cevabı aldı. Reklam denemesi gizli listede olmayan numarayla yapılmalı.
 
-### 4 Aralık — Panoda "Açık / Kapalı" rozeti, turnike sinyalinden ([[OR-138]]) (owner) — commit'li, GECE deploy
+### 4 Aralık — Panoda "Açık / Kapalı" rozeti, turnike sinyalinden ([[OR-138]]) (owner) — CANLI (build-2026-12-04-002, 14:04)
 - Pano → "Bugün" başlığının yanında, Kilitle düğmesinin solunda (kutu satırında DEĞİL: satıra girince kutular kaydı, masa Kasa yerine Satış'a tıkladı): 🟢 **Açık · açılış 09:59** / 🔴 **Kapalı · 09:59 – 21:03** / 🔴 **Kapalı · bugün açılmadı**. Dakikada bir tazelenir.
 - Kaynak: cihaz kaydındaki `lastSeenAt` (her ~25 sn) + yeni `onlineSince` (3 saatten uzun sessizlikten sonraki ilk kod isteği). Olay yazmaz; `branch.isOpen` (giriş kilidi) ile **bağı yok**.
 - **İlk doğru açılış saati deploy'dan SONRAKİ ilk sabah.** Gündüz deploy edilirse o günkü "açılış" deploy anı görünür (eski belgelerde alan yok).
