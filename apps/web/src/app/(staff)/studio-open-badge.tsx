@@ -32,14 +32,14 @@ export function StudioOpenBadge({ initial }: { initial: StudioOpenView }) {
 
   return (
     <div
-      className={`flex min-w-[9.5rem] flex-1 items-center gap-2 rounded-lg border px-3 py-2 ${
+      className={`flex h-8 items-center gap-2 rounded-lg border px-2.5 ${
         s.open ? 'border-success/40 bg-success/5' : 'border-destructive/40 bg-destructive/5'
       }`}
       title="Turnikelerin sinyalinden: son 5 dakikada sinyal geldiyse açık"
     >
       <span className={`size-2.5 shrink-0 rounded-full ${s.open ? 'bg-success' : 'bg-destructive'}`} aria-hidden />
       <span className={`text-sm font-semibold ${s.open ? 'text-success' : 'text-destructive'}`}>{s.open ? 'Açık' : 'Kapalı'}</span>
-      {detay ? <span className="min-w-0 flex-1 truncate text-right text-xs tabular-nums text-muted-foreground">{detay}</span> : null}
+      {detay ? <span className="text-xs tabular-nums text-muted-foreground">{detay}</span> : null}
     </div>
   )
 }

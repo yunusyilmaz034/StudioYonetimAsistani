@@ -144,8 +144,13 @@ export function DashboardScreen({
           kapatsın". Kapalıyken şifreyi sorar; açıkken 15 dakikayı beklemeden kilitler. */}
       <Section
         title="Bugün"
+        // Açık/kapalı rozeti BAŞLIKTA, kutu satırında değil (owner, 2026-12-04): satırın başına girince
+        // bütün kutular bir sıra kaydı ve masa "Kasa"nın yerinde "Bugünkü satış"ı tıklamaya başladı.
+        // Kutuların yeri kas hafızasıdır — yeni bir şey eklemek onları yerinden oynatmamalı.
         actions={
-          deskOpen ? (
+          <div className="flex items-center gap-2">
+          {studioOpen ? <StudioOpenBadge initial={studioOpen} /> : null}
+          {deskOpen ? (
             <Button
               variant="outline"
               size="sm"
@@ -158,12 +163,11 @@ export function DashboardScreen({
             <Button variant="outline" size="sm" onClick={() => setPinOpen(true)} title="Resepsiyon Special ile aç">
               <LockIcon /> Kilidi aç
             </Button>
-          )
+          )}
+          </div>
         }
       >
         <div className="flex flex-wrap gap-2">
-          {/* İlk kutu: stüdyo açık mı (owner, 2026-12-04). Şifresiz — kapının açık olduğu sır değil. */}
-          {studioOpen ? <StudioOpenBadge initial={studioOpen} /> : null}
           {metrics.map(({ w, p }) => {
             const Icon = WIDGET_ICON[w.id]
             // Kilitli kutu sıfır YAZMAZ — "0 ₺" ile "gösterilmiyor" aynı şey değil. Tıklamak şifreyi sorar.

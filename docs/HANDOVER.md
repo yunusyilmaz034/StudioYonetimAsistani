@@ -134,7 +134,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
 ### 4 Aralık — Panoda "Açık / Kapalı" rozeti, turnike sinyalinden ([[OR-138]]) (owner) — commit'li, GECE deploy
-- Pano → "Bugün" bölümünün ilk kutusu: 🟢 **Açık · açılış 09:59** / 🔴 **Kapalı · 09:59 – 21:03** / 🔴 **Kapalı · bugün açılmadı**. Dakikada bir tazelenir.
+- Pano → "Bugün" başlığının yanında, Kilitle düğmesinin solunda (kutu satırında DEĞİL: satıra girince kutular kaydı, masa Kasa yerine Satış'a tıkladı): 🟢 **Açık · açılış 09:59** / 🔴 **Kapalı · 09:59 – 21:03** / 🔴 **Kapalı · bugün açılmadı**. Dakikada bir tazelenir.
 - Kaynak: cihaz kaydındaki `lastSeenAt` (her ~25 sn) + yeni `onlineSince` (3 saatten uzun sessizlikten sonraki ilk kod isteği). Olay yazmaz; `branch.isOpen` (giriş kilidi) ile **bağı yok**.
 - **İlk doğru açılış saati deploy'dan SONRAKİ ilk sabah.** Gündüz deploy edilirse o günkü "açılış" deploy anı görünür (eski belgelerde alan yok).
 - Deneme: sabah turnike açıldıktan sonra panoda "Açık · açılış HH:MM" (cihazın ilk sinyaline ±1 dk). Akşam turnike kapandıktan 5–6 dk sonra, sayfa yenilenmeden "Kapalı · 09:59 – 21:03". Ertesi sabah turnike açılmadan önce "Kapalı · bugün açılmadı" (dünün saati görünmemeli).
