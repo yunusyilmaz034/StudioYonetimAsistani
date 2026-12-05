@@ -133,6 +133,19 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 5 Aralık — Asistan kampanyayı yanlış veriyordu + uzaktan kayıt linki (owner) — CANLI (veri, deploy yok)
+- Belirti (5.12 05:39): karşılama "12 Aylık'ta +1 ay hediye", 3/6 Aylık hediyesiz. Sebep: 4.12'de `examples`teki hazır
+  "Bilgi alabilir miyim?" karşılaması (+ `basics`, `faq`) eski cümleyle kalmıştı, model kalıbı kopyaladı.
+- `tools/migration/ai-kampanya-uzaktan-kayit-2026-12-05.ts --apply`: `campaign` (3 ve 6 Aylık önde, 12 Aylık +3 ay kaldı),
+  `examples`/`basics`/`faq` düzeltildi; betik eski ifadelerin hiçbir alanda kalmadığını doğrular. Yedek: oturum scratchpad'i.
+- Uzaktan kayıt: AI PayTR linki BASMAZ; fitness 3/6/12 için hazır `/uyelik?s=retro&p=<ürün>` linkini kendisi gönderir +
+  `[[DEVRET:SATIS]]`. Pilates/hibrit/PT → link yok, devir (resepsiyon panelden link kurar). Ödeme → panoda kart, üyeliği
+  resepsiyon kurar (OR-29) — **hediye ayı (+1/+2/+3) resepsiyon ekler**. Müşteri paket tutarını görür (surcharge 0, taksit ≤3).
+- Prova (salt okunur) temiz: karşılama, link isteği (6 Aylık linki + devir), taksit, pilates linki (devir).
+- **AÇIK:** `/uyelik`te Reformer 8 Ders **5.500 ₺** (kampanya 5.000) — AI bu yüzden pilates linki göndermiyor; owner'a soruldu.
+  PFT (peşin fiyatına taksit) `/uyelik` ödemesinde 3 taksitte 9.500 gösteriyor mu — gerçek kartla bir kez bakılmalı.
+  Kod tarafındaki "linki SEN oluşturamazsın" cümlesi (`liveFacts`) kampanya metniyle aşıldı; kampanya bitince geri döner.
+
 ### 4 Aralık — WhatsApp asistanına aralık kampanyası öğretildi (owner) — CANLI (veri, deploy yok)
 - `settings/ai`: `campaign` yeniden yazıldı; `priceList` (12 Aylık eski "+1 ay hediye +1 ay dondurma" → "+3 ay hediye", kampanya notları) ve
   `policies` (pilateste YALNIZCA 8 ders/30 gün; 16 ve 24 ders satışta değil; "taksiti SEN açma" kuralına kampanya istisnası) uyumlandı.
