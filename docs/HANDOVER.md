@@ -133,6 +133,19 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 6 Aralık — Kampanya siteye ve online satışa (owner) — katalog + site CANLI, panel metni GECE deploy
+- `tools/migration/kampanya-online-2026-12-06.ts --apply`: Fitness 3/6/12 + Reformer 8 Ders ürün **açıklaması** = kampanya
+  satırı ("🎁 Kampanya: +1 ay hediye · kartla peşin fiyatına 3 taksit"). `/uyelik` ve sitenin uyelik.html'i bunu API'den canlı
+  okur. **Kampanya bitince bu 4 açıklama boşaltılır** (panel → Paketler; deploy yok).
+- Reformer 8 Ders: 5.500 kart / 5.000 nakit → **5.000 tek fiyat** (masada da). `--ai --apply`: AI artık pilates linkini de gönderir.
+- Site (`~/pilates-site` 05cb267, hosting deploy edildi): kartlarda KAMPANYA rozeti + hediye + "peşin fiyatına 3 taksit",
+  tek fiyat (nakit/kart çifti, "6 taksit", "vade farkı oluşabilir", "Eylül'e kadar" kalktı), PT 13.200, satıştan kalkmış
+  Hibrit 3 Aylık kartı silindi.
+- Panel `/uyelik` alt metni: "vade farkı uygulanır" → "peşin fiyatına 3 taksit — vade farkı yok"; açıklama artık kesilmiyor.
+  Commit'li, App Hosting deploy'u GECE.
+- ⚠️ Hediye ay/ders ürüne EKLENMEDİ (süre 90/180/365, 8 ders): online alanın üyeliğini kuran resepsiyon ekler.
+- ⚠️ "Vade farkı yok" owner'ın PayTR'da PFT'yi açtığı bilgisine dayanıyor; ilk taksitli online ödemede tutar kontrol edilmeli.
+
 ### 5 Aralık — Asistan kampanyayı yanlış veriyordu + uzaktan kayıt linki (owner) — CANLI (veri, deploy yok)
 - Belirti (5.12 05:39): karşılama "12 Aylık'ta +1 ay hediye", 3/6 Aylık hediyesiz. Sebep: 4.12'de `examples`teki hazır
   "Bilgi alabilir miyim?" karşılaması (+ `basics`, `faq`) eski cümleyle kalmıştı, model kalıbı kopyaladı.

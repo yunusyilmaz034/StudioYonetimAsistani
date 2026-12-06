@@ -136,7 +136,7 @@ export function UyelikForm({
             >
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium text-foreground">{it.name}</span>
-                {it.description ? <span className="block truncate text-xs text-muted-foreground">{it.description}</span> : null}
+                {it.description ? <span className="block text-xs font-medium text-foreground">{it.description}</span> : null}
                 <span className="block text-xs text-muted-foreground">{it.durationDays} gün geçerli</span>
               </span>
               <span className="shrink-0 text-right">
@@ -205,10 +205,11 @@ export function UyelikForm({
       </Button>
       {/* ONE price, and it is never labelled (owner, 2026-09-16). The instalment sentence states the
           REAL limit — 3, not 6 — because a promise this page cannot keep is worse than no promise.
-          The vade farkı is the payment institution's; the studio sets no rate. */}
+          No vade farkı (owner, 2026-12-06): the studio carries the card commission and PAYTR's
+          "peşin fiyatına taksit" is on, so the buyer pays the package price in 1, 2 or 3 instalments.
+          The campaign itself (gift month etc.) is the product's description — data, not this line. */}
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        3 taksite kadar ödeyebilirsiniz; taksitli ödemelerde vade farkı uygulanır. Net tutarı ödeme
-        ekranında görürsünüz.
+        Kredi kartına peşin fiyatına 3 taksit — vade farkı yok, yalnızca paket tutarını ödersiniz.
         <br />
         Ödeme sonrası üyeliğin hemen aktif olur; giriş bağlantısını WhatsApp&apos;tan göndeririz.
       </p>
