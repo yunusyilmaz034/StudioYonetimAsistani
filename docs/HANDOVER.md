@@ -133,6 +133,12 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 7 Aralık — 12 Aylık hediyesi +3 → +2 ay (owner) — CANLI (veri + site)
+- `tools/migration/kampanya-12-aylik-2-ay-2026-12-07.ts --apply`: AI'ın 6 alanı (campaign, priceList, policies, basics,
+  examples, faq) + 12 Aylık ürün açıklaması. Site `~/pilates-site` (index + uyelik) deploy edildi, canlıda doğrulandı.
+- Kampanya artık: 3 Aylık +1 ay · 6 Aylık +2 ay · 12 Aylık +2 ay, hepsi kartla peşin fiyatına 3 taksit. Reklamı owner düzeltiyor.
+- Aşağıdaki 4–6 Aralık kayıtlarında geçen "12 Aylık +3 ay" artık geçersiz.
+
 ### 7 Aralık — Peşin fiyatına taksit artık bizim linklerde de geçerli ([[OR-139]]) (owner) — kod commit'li, GECE panel deploy
 - Bulgu: `/uyelik`, "Linkle tahsil et" ve üye uygulaması PAYTR **Link API** kullanıyor; owner'ın PAYTR panelinde açtığı PFT bu
   linklere geçmiyor (16.11 Çağla: 22.000 → 3 taksitte 24.202,42). Yani 6.12'de siteye yazılan "vade farkı yok" **panel deploy'una
