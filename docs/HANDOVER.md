@@ -139,7 +139,8 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - Kampanya artık: 3 Aylık +1 ay · 6 Aylık +2 ay · 12 Aylık +2 ay, hepsi kartla peşin fiyatına 3 taksit. Reklamı owner düzeltiyor.
 - Aşağıdaki 4–6 Aralık kayıtlarında geçen "12 Aylık +3 ay" artık geçersiz.
 
-### 7 Aralık — Peşin fiyatına taksit artık bizim linklerde de geçerli ([[OR-139]]) (owner) — kod commit'li, GECE panel deploy
+### 7 Aralık — Peşin fiyatına taksit artık bizim linklerde de geçerli ([[OR-139]]) (owner) — CANLI build-2026-12-07-001 (12:14)
+- ✅ Owner doğruladı (7.12): `/uyelik` 3 Aylık → PayTR ekranında 3 taksit toplam 9.500 ₺. Site/AI'daki "vade farkı yok" artık doğru.
 - Bulgu: `/uyelik`, "Linkle tahsil et" ve üye uygulaması PAYTR **Link API** kullanıyor; owner'ın PAYTR panelinde açtığı PFT bu
   linklere geçmiyor (16.11 Çağla: 22.000 → 3 taksitte 24.202,42). Yani 6.12'de siteye yazılan "vade farkı yok" **panel deploy'una
   kadar doğru değil**.
