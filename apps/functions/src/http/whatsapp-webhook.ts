@@ -39,6 +39,7 @@ import { whatsappAdId, type AdRef } from './ad-referral'
 import { ignoredContact } from './ignored-contacts'
 import { notificationDeps, studioNotificationSettings } from '../triggers/on-event-notify'
 import { AI_RECEPTIONIST_SECRETS, REGION } from '../shared/region'
+import { contactLineOf } from './contact-line'
 import { withPrivacyNotice } from './privacy-notice'
 
 export const MAX_HISTORY = 24 // messages kept per conversation for context + storage
@@ -114,6 +115,21 @@ export interface AiSettingsDoc {
   instagramMode?: 'off' | 'draft' | 'auto'
   // KVKK (2026-11-10): the studio's aydınlatma page, linked once in a conversation's first reply. Absent = no line.
   privacyNoticeUrl?: string
+  // Owner (2026-12-07): the studio's phone line, sent as its OWN message after every assistant reply on
+  // WhatsApp, so the customer can always call. Data, not code: absent or blank = no extra message.
+  contactLine?: string
+}
+
+// Best-effort: a failed footer must never undo or delay the reply that already went out.
+async function sendContactLine(config: MetaWhatsAppConfig, to: string, ai: AiSettingsDoc | undefined): Promise<void> {
+  const line = contactLineOf(ai)
+  if (!line) return
+  try {
+    const r = await sendWhatsAppText(config, to, line)
+    if (!r.ok) logger.warn('[wa-webhook] contact line not sent')
+  } catch (e) {
+    logger.warn('[wa-webhook] contact line failed', (e as Error)?.message)
+  }
 }
 
 const tl = (kurus: number) => `${(kurus / 100).toLocaleString('tr-TR')} TL`
@@ -581,6 +597,7 @@ async function processMessage(sid: string, from: string, name: string, text: str
   const outgoing = withPrivacyNotice(result.reply, conv, aiDoc.privacyNoticeUrl)
   const sent = await sendWhatsAppText(config, from, outgoing.text)
   if (sent.ok && outgoing.noticed) conv.privacyNoticeAt = Date.now()
+  if (sent.ok) await sendContactLine(config, from, aiDoc)
   conv.messages = [...conv.messages, { role: 'assistant' as Role, text: outgoing.text, at: Date.now() }].slice(-MAX_HISTORY)
   if (result.stage) {
     conv.stage = result.stage
@@ -690,6 +707,7 @@ async function resumeAll(sid: string): Promise<{ resumed: number; replied: numbe
         const outgoing = withPrivacyNotice(result.reply, conv, aiDoc.privacyNoticeUrl)
         const sent = await sendWhatsAppText(config, conv.phone, outgoing.text)
         if (sent.ok && outgoing.noticed) conv.privacyNoticeAt = Date.now()
+        if (sent.ok) await sendContactLine(config, conv.phone, aiDoc)
         conv.messages = [...conv.messages, { role: 'assistant' as Role, text: outgoing.text, at: Date.now() }].slice(-MAX_HISTORY)
         if (result.stage) {
           conv.stage = result.stage
