@@ -113,3 +113,34 @@ describe('PaytrProvider · a reply it cannot parse says so', () => {
     expect(res.errorCode).toBe('paytr_token gecersiz')
   })
 })
+
+// Peşin fiyatına taksit (owner, 2026-12-07). The PAYTR panel setting does not reach API-created links;
+// the link has to carry `pft` itself — and `pft` is outside the token, so adding it must not break the hash.
+describe('PaytrProvider · link carries peşin fiyatına taksit when the studio pays the commission', () => {
+  const linkCapture = (): { fetchImpl: typeof fetch; sent: () => URLSearchParams } => {
+    let sent: URLSearchParams | undefined
+    const fetchImpl = (async (_u: string | URL | Request, init?: RequestInit) => {
+      sent = new URLSearchParams(String(init?.body))
+      return new Response(JSON.stringify({ status: 'success', link: 'https://www.paytr.com/link/x' }), { status: 200 })
+    }) as unknown as typeof fetch
+    return { fetchImpl, sent: () => sent! }
+  }
+  const linkToken = (f: URLSearchParams): string =>
+    createHmac('sha256', CFG.merchantKey)
+      .update(f.get('name')! + f.get('price')! + f.get('currency')! + f.get('max_installment')! + f.get('link_type')! + f.get('lang')! + f.get('min_count')! + CFG.merchantSalt, 'utf8')
+      .digest('base64')
+
+  it.each([
+    { pft: 3, max: 3, sent: '3', why: 'studio pays commission up to the link cap' },
+    { pft: 6, max: 3, sent: '3', why: 'capped at the link’s own max' },
+    { pft: 3, max: 1, sent: null, why: 'tek çekim link sends none' },
+    { pft: 1, max: 3, sent: null, why: 'below 2 is not a plan' },
+    { pft: undefined, max: 3, sent: null, why: 'not configured ⇒ unchanged behaviour' },
+  ])('pft=$pft, max=$max → $sent ($why)', async ({ pft, max, sent }) => {
+    const c = linkCapture()
+    const r = await new PaytrProvider({ ...CFG, ...(pft != null ? { pftInstallments: pft } : {}) }, c.fetchImpl).createCheckout('link', input({ maxInstallment: max }))
+    expect(r.ok).toBe(true)
+    expect(c.sent().get('pft')).toBe(sent)
+    expect(c.sent().get('paytr_token')).toBe(linkToken(c.sent()))
+  })
+})

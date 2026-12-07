@@ -33,6 +33,8 @@ export interface PaymentProviderConfig {
   // ── TAMI (2026-08-17). Non-secret half only; the secret key and the JWK come from the environment.
   readonly tamiMerchantNumber?: string
   readonly tamiTerminalNumber?: string
+  // ── PAYTR peşin fiyatına taksit on every link we create (owner, 2026-12-07). See PaytrConfig.
+  readonly pftInstallments?: number
 }
 
 export const DEFAULT_PAYMENT_CONFIG: PaymentProviderConfig = {
@@ -119,7 +121,7 @@ export async function paymentProviderFor(
   // means the studio has turned card payments off, whichever brand is named.
   const paytrConfig: PaytrConfig | null =
     config.active && config.merchantId && secrets
-      ? { merchantId: config.merchantId, merchantKey: secrets.merchantKey, merchantSalt: secrets.merchantSalt, testMode: config.testMode }
+      ? { merchantId: config.merchantId, merchantKey: secrets.merchantKey, merchantSalt: secrets.merchantSalt, testMode: config.testMode, ...(config.pftInstallments ? { pftInstallments: config.pftInstallments } : {}) }
       : null
   return { provider: paytrProvider(paytrConfig), config: { ...config, provider: 'paytr' } }
 }

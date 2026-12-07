@@ -2657,3 +2657,11 @@ aktif turnikeden sinyal geldiyse **Açık**. Açılış = 3 saatten uzun sessizl
 saatler yalnızca bugünse gösterilir. **`branch.isOpen`'a bağlanmaz** — o alan girişin kilidi; sessizliğe bağlansaydı bir
 internet kesintisi üyeleri kapıda bırakırdı. Bir çıkarımdır, gözlem değil: olay yazılmaz, rapora "kapandı" diye geçmez.
 Geçmiş açılış/kapanış raporu istenirse olay şeması owner onayı ister. Şifresiz (Resepsiyon Special dışında).
+
+**OR-139 · Kartla taksitte vade farkını stüdyo öder; müşteri yalnızca paket tutarını görür.** (2026-12-07)
+Owner: *"kk komisyonunu biz üstlenecez müşteri yalnızca paket tutarını görecek"*. OR-91'deki "genel kural 3 taksite kadar, vade farkı
+uygulanır; yalnız 12 Aylık peşin fiyatına" bununla **değişti**: 2 ve 3 taksit her pakette peşin fiyatına. Ayar VERİ:
+`settings/paymentProvider.pftInstallments` (3). **PAYTR panelindeki mağaza ayarı bizim linklere geçmiyor** — Link API'de her
+link kendi `pft`'sini taşır (16.11'de 22.000 ₺ link 3 taksitte 24.202,42 ₺ gösterdi); bu yüzden panelin oluşturduğu her linke
+`pft` = min(ayar, linkin taksit tavanı) eklenir. `pft` token'a girmez. Kapatmak: alanı 0 yap (panel kodu okur, deploy yok).
+PAYTR panelinden ELLE kurulan linklerde "PFT Düzenle" hâlâ elle işaretlenir.

@@ -30,6 +30,12 @@ export interface PaytrConfig {
   readonly merchantKey: string
   readonly merchantSalt: string
   readonly testMode: boolean
+  // Peşin fiyatına taksit (owner, 2026-12-07: "kk komisyonunu biz üstlenecez, müşteri yalnızca paket
+  // tutarını görecek"). Studio DATA (`settings/paymentProvider.pftInstallments`), never a literal. The
+  // PAYTR panel setting does NOT reach links created through the Link API — each link carries its own
+  // `pft`, which is why a 22.000 ₺ link quoted 24.202,42 ₺ at 3 instalments on 2026-11-16. Absent / < 2
+  // ⇒ no `pft` is sent and the bank's vade farkı applies, as before.
+  readonly pftInstallments?: number
 }
 
 const TOKEN_URL = 'https://www.paytr.com/odeme/api/get-token'
@@ -174,6 +180,11 @@ export class PaytrProvider implements PaymentProviderPort {
       debug_on: testMode ? '1' : '0',
       paytr_token: paytrToken,
     })
+    // `pft` is NOT part of the token (PAYTR Link-create docs). Every count up to it is interest-free and
+    // its commission is taken from the studio. Capped at the link's own max: offering a 6-instalment
+    // interest-free plan on a 3-instalment link is meaningless, and a tek çekim link sends none.
+    const pft = Math.min(Math.floor(this.config.pftInstallments ?? 0), Number(maxInstallment), 12)
+    if (pft >= 2) body.set('pft', String(pft))
 
     try {
       const res = await this.fetchImpl(LINK_CREATE_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body })

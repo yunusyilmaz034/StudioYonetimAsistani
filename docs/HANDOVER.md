@@ -133,6 +133,16 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   canlıdan aynen — sürüm `505b46929779239b`. Satın Al düğmeleri zaten katalogdan canlı okuyor. ⚠️ `~/pilates-site` hâlâ ESKİ.
   "Fiyatlar Eylül ayına kadar geçerlidir" cümlesi KALDIRILDI (owner) — güncel site sürümü `8594c48e83a75486`.
 
+### 7 Aralık — Peşin fiyatına taksit artık bizim linklerde de geçerli ([[OR-139]]) (owner) — kod commit'li, GECE panel deploy
+- Bulgu: `/uyelik`, "Linkle tahsil et" ve üye uygulaması PAYTR **Link API** kullanıyor; owner'ın PAYTR panelinde açtığı PFT bu
+  linklere geçmiyor (16.11 Çağla: 22.000 → 3 taksitte 24.202,42). Yani 6.12'de siteye yazılan "vade farkı yok" **panel deploy'una
+  kadar doğru değil**.
+- Düzeltme: Link-create isteğine `pft` (PAYTR'ın belgelenmiş alanı, token dışı) = min(`settings/paymentProvider.pftInstallments`,
+  linkin taksit tavanı). Veri yazıldı: `pftInstallments: 3` (`tools/migration/pft-links-2026-12-07.ts`). 5 yeni test.
+- iFrame (`pos`) akışına `pft` alanı yok — orada mağaza ayarı geçerli; şu an hiçbir canlı akış `pos` kullanmıyor (doğrulanmadı: masa POS).
+- Deneme (deploy sonrası): `/uyelik` → 3 Aylık → ödeme ekranında kart numarası girilince taksit tablosunda 3 taksit TOPLAMI 9.500 ₺.
+  Panel → Cari Hesap → Linkle tahsil et ile kurulan yeni link de aynı. Deploy ÖNCESİ kurulmuş linkler eski kalır (pft'siz).
+
 ### 6 Aralık — Kampanya siteye ve online satışa (owner) — katalog + site CANLI, panel metni GECE deploy
 - `tools/migration/kampanya-online-2026-12-06.ts --apply`: Fitness 3/6/12 + Reformer 8 Ders ürün **açıklaması** = kampanya
   satırı ("🎁 Kampanya: +1 ay hediye · kartla peşin fiyatına 3 taksit"). `/uyelik` ve sitenin uyelik.html'i bunu API'den canlı
