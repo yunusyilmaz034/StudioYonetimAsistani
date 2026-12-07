@@ -342,6 +342,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Data Controller; teslim: stüdyo adresi, alıcı Işıl Yılmaz. Bekleyen: Google'ın imzalı 3 nüshası kargoyla → Işıl imzalar →
   5 iş günü içinde Kurul bildirimi → 1 nüsha + bildirim no ELIG Gürkaynak'a 5 iş günü içinde. ⚠️ Ödeme profilinin şirket adına
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
+- **7 Aralık (2): 16 altı veli imzasıyla + iletişim mesajı (owner).** YAŞ SINIRI kuralı: 16+ doğrudan, 16 altı ebeveyn imzasıyla (önceki "16 altı alınmaz" yerine; veri canlı). Her WhatsApp AI cevabından sonra AYRI mesaj `settings/ai.contactLine` ("📞 İletişim numaramız: 0533 199 41 23", veri yazıldı); boş = gönderilmez; geçmişe yazılmaz (`apps/functions/src/http/contact-line.ts`). Instagram'a eklenmedi. ⚠️ Çalışması için `firebase deploy --only functions:whatsappWebhook` gerekir — owner onayı bekliyor.
 - **7 Aralık: AI yaş sınırı 16 (owner).** Ayarlarda yaş kuralı yoktu; asistan bir müşteriye "kayıt yaşı 18 ve üzeri" uydurdu. `policies` sonuna YAŞ SINIRI kuralı eklendi (`tools/migration/ai-yas-16-2026-12-07.ts`), prova doğru (12/15 → alınmaz, 17 → alınır). Giden WhatsApp mesajı Cloud API ile geri alınamaz.
 - **7 Aralık: Kurul bildirimi usulü doğrulandı** (Yurt Dışına Aktarım Yönetmeliği md. 14/5-6, RG 10.07.2024/32598):
   süre **imzaların tamamlanmasından** (Işıl'ın imzası) itibaren 5 iş günü; **fiziki** (elden/kargo) veya KEP. Şirketin
