@@ -348,7 +348,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   süre **imzaların tamamlanmasından** (Işıl'ın imzası) itibaren 5 iş günü; **fiziki** (elden/kargo) veya KEP. Şirketin
   KEP'i YOK (UETS var, o gönderim için değil) → **fiziki gönderilecek**, Kurum'a Ankara'ya. Ek: imzalayanların yetkisini
   gösteren belgeler (Retro: imza sirküleri + sicil gazetesi) + yabancı dildeki her belgenin noter onaylı çevirisi.
-  Sözleşmede "bildirimi kim yapar" yazmıyorsa veri aktaran (Retro) yapar. Google nüshaları 7 Aralık itibarıyla GELMEDİ.
+  Sözleşmede "bildirimi kim yapar" yazmıyorsa veri aktaran (Retro) yapar. Google nüshaları 7 Aralık itibarıyla GELMEDİ. **8 Aralık: owner Google'a durum sorusu gönderdi** (aynı yazışmaya yanıt: durum + kargo takip no + imzalayan yetki belgesi + Vertex sorusu hatırlatması). Cevap bekleniyor.
 - 10 Kasım: 13:16 yanlış nakit tahsilat owner tarafından void edildi (doğrulandı). İmza yetkilisi: Işıl Yılmaz, Şirket Müdürü.
 - Sıradaki: sağlayıcılara "KVKK standart sözleşmesi imzalıyor musunuz" (Anthropic, Google, Resend, Expo — owner'ın
   yunusyilmaz034 Gmail'inden; Meta → Meta Verified temsilcisi). Evet diyenle imza → 5 iş günü içinde Kurul bildirimi
