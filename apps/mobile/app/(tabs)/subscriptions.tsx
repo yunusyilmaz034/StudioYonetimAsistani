@@ -4,6 +4,7 @@ import { router } from 'expo-router'
 
 import type { MemberSubscription } from '@studio/core/client'
 import { api } from '@/lib/api'
+import { categoryLabel } from '@/lib/category-label'
 import { useFetch } from '@/lib/useFetch'
 import { FadeInUp, PressableScale, ProgressBar } from '@/components/motion'
 import { Body, Hero, Loading, Screen } from '@/components/ui'
@@ -17,6 +18,10 @@ const STATUS_TR: Record<string, { label: string; tone: ChipTone }> = {
   cancelled: { label: 'İptal', tone: 'error' },
   frozen: { label: 'Donduruldu', tone: 'warning' },
 }
+// The category of the CREDIT half: in a bundle that is the component carrying credits, not the card's own
+// category (which may be the fitness half's).
+const creditCategory = (sub: MemberSubscription): string =>
+  sub.components?.find((c) => c.remaining !== null)?.category ?? sub.category
 const d = (ms: number) => new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 
 export default function Subscriptions() {
@@ -102,7 +107,9 @@ function SubCard({ sub, index, active }: { sub: MemberSubscription; index: numbe
         {active && sub.remaining !== null && sub.total ? (
           <View style={{ gap: space(2), marginTop: space(3) }}>
             <ProgressBar value={sub.remaining / Math.max(sub.total, 1)} color={p.primary} track={p.surfaceMuted} />
-            <Txt role="caption" tone="muted">{sub.remaining} / {sub.total} ders kaldı</Txt>
+            {/* Hangi kredi? Hibritte iki çubuk alt alta duruyor ve ikisi de "1 / 4" — kategori yazmazsa üye
+                hangisinin pilates hangisinin fitness olduğunu bilemiyordu (owner, 2026-12-09). */}
+            <Txt role="caption" tone="muted">{categoryLabel(creditCategory(sub))} · {sub.remaining} / {sub.total} ders kaldı</Txt>
           </View>
         ) : null}
         {active && sub.fitnessEntry ? (
@@ -110,8 +117,8 @@ function SubCard({ sub, index, active }: { sub: MemberSubscription; index: numbe
             <ProgressBar value={Math.max(0, sub.fitnessEntry.allowance - sub.fitnessEntry.used) / Math.max(sub.fitnessEntry.allowance, 1)} color={p.primary} track={p.surfaceMuted} />
             <Txt role="caption" tone="muted">
               {sub.fitnessEntry.used >= sub.fitnessEntry.allowance
-                ? `Giriş hakkı doldu (${sub.fitnessEntry.used}/${sub.fitnessEntry.allowance})`
-                : `${Math.max(0, sub.fitnessEntry.allowance - sub.fitnessEntry.used)} / ${sub.fitnessEntry.allowance} giriş kaldı`}
+                ? `Fitness · giriş hakkı doldu (${sub.fitnessEntry.used}/${sub.fitnessEntry.allowance})`
+                : `Fitness · ${Math.max(0, sub.fitnessEntry.allowance - sub.fitnessEntry.used)} / ${sub.fitnessEntry.allowance} giriş kaldı`}
             </Txt>
           </View>
         ) : null}

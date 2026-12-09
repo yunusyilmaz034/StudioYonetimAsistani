@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 
 import { api, type MemberProduct } from '@/lib/api'
+import { categoryLabel } from '@/lib/category-label'
 import { formatKurus } from '@/lib/format'
 import { track } from '@/lib/analytics'
 import { useFetch } from '@/lib/useFetch'
@@ -30,11 +31,6 @@ import { radius, space, typo as t, usePalette } from '@/theme'
 // be charged and the cash price is shown underneath as an explanation rather than a footnote. A
 // screen that advertises 4.200 and bills 4.620 loses a customer, not an argument.
 
-const CATEGORY_TR: Record<string, string> = {
-  pilates_group: 'Pilates',
-  fitness: 'Fitness',
-  private: 'Özel ders',
-}
 
 export default function Buy() {
   const p = usePalette()
@@ -81,7 +77,7 @@ export default function Buy() {
                     {item.durationDays > 0 ? `${item.durationDays} gün geçerli` : 'Süresiz'}
                   </Txt>
                 </View>
-                <StatusChip label={CATEGORY_TR[item.category] ?? item.category} tone="neutral" />
+                <StatusChip label={categoryLabel(item.category)} tone="neutral" />
               </View>
 
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space(2), marginTop: space(4) }}>
