@@ -2665,3 +2665,13 @@ uygulanır; yalnız 12 Aylık peşin fiyatına" bununla **değişti**: 2 ve 3 ta
 link kendi `pft`'sini taşır (16.11'de 22.000 ₺ link 3 taksitte 24.202,42 ₺ gösterdi); bu yüzden panelin oluşturduğu her linke
 `pft` = min(ayar, linkin taksit tavanı) eklenir. `pft` token'a girmez. Kapatmak: alanı 0 yap (panel kodu okur, deploy yok).
 PAYTR panelinden ELLE kurulan linklerde "PFT Düzenle" hâlâ elle işaretlenir.
+
+**OR-140 · Postür analizi: fotoğraf telefondan çıkmaz, yalnızca sayılar saklanır.** (2026-12-10)
+
+Owner *"mobil versiyonda bir de postür analizi özelliği olmasını istiyorum … kvvk konusunda da önemli"*; GymBul'daki örnek
+(antrenör önden + yandan çeker, baş/omuz/pelvis/diz hizası, 100 üzerinden skor, aydan aya karşılaştırma) incelendi; önerilere
+*"tamam önerilerine katılıyorum"*. Kararlar: (1) **analiz cihazda** (ML Kit/MediaPipe sınıfı poz tespiti) — fotoğraf sunucuya
+ya da yurt dışına GİTMEZ, bir yapay zekâ servisine gönderilmez; (2) **önce/sonra fotoğrafı saklanmaz** — sunucuya yalnızca
+açılar/hizalar ve skor yazılır; (3) **antrenör çeker** (stüdyoda, aynı mesafe/ışık); (4) skorun formülü açık ve
+belgelenmiş (hangi sapma kaç puan); (5) sağlık verisi sayılır → ayrı açık rıza + aydınlatmaya satır; metin "teşhis" değil
+"postür değerlendirmesi". Native modül → mağaza sürümü gerekir (OTA inmez). Plan henüz çıkarılmadı.
