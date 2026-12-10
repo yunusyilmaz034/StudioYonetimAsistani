@@ -344,9 +344,9 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
 - **10 Aralık: KVKK onay ekranı ([[OR-141]]) — kod hazır, YAYINDA DEĞİL.** Olay `member.consent_recorded` (golden + testler),
   `recordMemberConsent`, `GET/POST /api/member/consent`, mobil `app/consent.tsx` + sekme düzeninde yönlendirme
-  (`needsAnswer`) + Profil > Kişisel verilerim. Sunucu ulaşılamazsa ekran ENGELLEMEZ. ⏳ Bekleyen: owner sağlık rızası
-  metnindeki düzeltmeleri onaylayacak (metin "yurt dışına aktarılmaz" diyor ama Firestore AB'de; geri alma yolu
-  uygulamayı saymıyor) → `health_consent` sürümü artar → push (web) → OTA. Bilinen ayrışma: Profil'deki "Kampanya"
+  (`needsAnswer`) + Profil > Kişisel verilerim. Sunucu ulaşılamazsa ekran ENGELLEMEZ. Sağlık rızası metni owner onayıyla
+  düzeltildi (AB sunucuları açıkça yazılı; geri alma yolu uygulamayı sayıyor), `health_consent` 2026-12-10.1. ⏳ Bekleyen:
+  web rollout'u bitince OTA (`eas update --branch production`). Bilinen ayrışma: Profil'deki "Kampanya"
   bildirim anahtarı yalnız `notificationPrefs`'i değiştirir, rıza kaydını değil (gönderim yine doğru davranır).
   Postür analizi ([[OR-140]]) bu rızaya dayanacak; plan sırada.
 - **9 Aralık: Mobil — hibrit kartta kredi satırları kategorili (owner, ekran görüntüsü).** "1 / 4 ders kaldı" + "1 / 4 giriş kaldı" hangisinin pilates/fitness olduğunu söylemiyordu → "Pilates · 1 / 4 ders kaldı", "Fitness · 1 / 4 giriş kaldı". Kredi yarısının kategorisi `components`ten (`apps/mobile/app/(tabs)/subscriptions.tsx`); etiket haritası `src/lib/category-label.ts` (buy.tsx de onu kullanır). YAYINDA: OTA grup `e34ce5ab-cda9-4ce7-a24f-4adfbb26ad30` (runtime 1.9.0, owner yayınladı); üyede 2 aç-kapa sonra iner.

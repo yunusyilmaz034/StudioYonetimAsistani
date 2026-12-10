@@ -9,6 +9,9 @@ import { LEGAL_DOCS, SELLER } from '@/lib/legal'
 // read is a consent that does not hold. It states exactly which data, exactly why, exactly who sees
 // it, and that saying no changes nothing about the membership — that last sentence is what makes the
 // rest of it valid, because a consent that is a condition of service is not freely given.
+//
+// 2026-12-10.1 (owner): the "yurt dışına aktarılmaz" claim was false — every record lives on Google's EU
+// servers — so it now says where the data is. Withdrawal names the app (Profil > Kişisel verilerim).
 
 export const metadata: Metadata = {
   title: `Sağlık Verilerine İlişkin Açık Rıza Metni · ${SELLER.brand}`,
@@ -44,8 +47,9 @@ export default function HealthConsentPage() {
       <LegalSection title="Kimler görebilir">
         <p>
           Bu veriler yalnızca size program hazırlayan <strong>eğitmeniniz</strong> ve stüdyo{' '}
-          <strong>yönetimi</strong> tarafından, yalnızca yukarıdaki amaçlarla görülebilir. Üçüncü
-          kişilerle paylaşılmaz, pazarlama amacıyla kullanılmaz ve yurt dışına aktarılmaz.
+          <strong>yönetimi</strong> tarafından, yalnızca yukarıdaki amaçlarla görülebilir. Pazarlama
+          amacıyla kullanılmaz. Verileriniz, stüdyonun yazılım altyapısını sağlayan Google&apos;ın Avrupa
+          Birliği&apos;ndeki sunucularında saklanır; bu aktarım KVKK Aydınlatma Metni&apos;nde açıklanmıştır.
         </p>
       </LegalSection>
 
@@ -69,7 +73,8 @@ export default function HealthConsentPage() {
       <LegalSection title="Rızanızı nasıl geri alırsınız">
         <p>
           Rızanızı dilediğiniz zaman, herhangi bir gerekçe göstermeden geri alabilirsiniz.
-          Resepsiyona sözlü olarak bildirmeniz ya da{' '}
+          Üye uygulamasındaki <strong>Profil &gt; Kişisel verilerim</strong> bölümünden, resepsiyona
+          sözlü olarak bildirerek ya da{' '}
           <a className="text-primary underline" href={`mailto:${SELLER.email}`}>
             {SELLER.email}
           </a>{' '}

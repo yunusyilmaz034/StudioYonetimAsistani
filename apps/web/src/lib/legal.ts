@@ -45,7 +45,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
   refund: { key: 'refund', title: 'İptal ve İade Koşulları', version: '2026-08-18.1', path: '/iptal-iade' },
   distance_sales: { key: 'distance_sales', title: 'Mesafeli Satış Sözleşmesi', version: '2026-08-18.1', path: '/mesafeli-satis' },
   preinfo: { key: 'preinfo', title: 'Ön Bilgilendirme Formu', version: '2026-08-18.1', path: '/on-bilgilendirme' },
-  health_consent: { key: 'health_consent', title: 'Sağlık Verilerine İlişkin Açık Rıza Metni', version: '2026-08-18.1', path: '/acik-riza-saglik' },
+  health_consent: { key: 'health_consent', title: 'Sağlık Verilerine İlişkin Açık Rıza Metni', version: '2026-12-10.1', path: '/acik-riza-saglik' },
   marketing: { key: 'marketing', title: 'Ticari Elektronik İleti Onayı', version: '2026-08-18.1', path: null },
   early_start: { key: 'early_start', title: 'Cayma Süresi Dolmadan Hizmete Başlama Onayı', version: '2026-08-18.1', path: null },
 }
