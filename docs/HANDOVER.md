@@ -342,6 +342,11 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Data Controller; teslim: stüdyo adresi, alıcı Işıl Yılmaz. Bekleyen: Google'ın imzalı 3 nüshası kargoyla → Işıl imzalar →
   5 iş günü içinde Kurul bildirimi → 1 nüsha + bildirim no ELIG Gürkaynak'a 5 iş günü içinde. ⚠️ Ödeme profilinin şirket adına
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
+- **11 Aralık: Postür denemesi sayfası ([[OR-140]]).** `/training/posture-trial` (owner + antrenör; menüde yok, adresle
+  açılır). Fotoğraf tarayıcıda ölçülür, hiçbir yere gitmez/kaydedilmez; model + wasm Google/jsDelivr'dan indirilir.
+  Ölçümler `apps/web/src/lib/posture/metrics.ts` (testli). ⏳ Owner + Işıl stüdyoda tablet+tripodla deneyecek: aynı kişi
+  önden 3, yandan 3 çekim; "Fark" sütunu ≤3° yeşil. Sonuca göre ürün adımları (kayıt/olay şeması owner onayıyla).
+  ⚠️ Bu Mac'in diski DOLU (11 Aralık: 122 MB boş) — yerelde `next build` ENOSPC ile düştü; derleme bulutta doğrulandı.
 - **10 Aralık: KVKK onay ekranı ([[OR-141]]) — YAYINDA.** Olay `member.consent_recorded` (golden + testler),
   `recordMemberConsent`, `GET/POST /api/member/consent`, mobil `app/consent.tsx` + sekme düzeninde yönlendirme
   (`needsAnswer`) + Profil > Kişisel verilerim. Sunucu ulaşılamazsa ekran ENGELLEMEZ. Sağlık rızası metni owner onayıyla

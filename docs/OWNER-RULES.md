@@ -2674,7 +2674,10 @@ Owner *"mobil versiyonda bir de postür analizi özelliği olmasını istiyorum 
 ya da yurt dışına GİTMEZ, bir yapay zekâ servisine gönderilmez; (2) **önce/sonra fotoğrafı saklanmaz** — sunucuya yalnızca
 açılar/hizalar ve skor yazılır; (3) **antrenör çeker** (stüdyoda, aynı mesafe/ışık); (4) skorun formülü açık ve
 belgelenmiş (hangi sapma kaç puan); (5) sağlık verisi sayılır → ayrı açık rıza + aydınlatmaya satır; metin "teşhis" değil
-"postür değerlendirmesi". Native modül → mağaza sürümü gerekir (OTA inmez). Plan henüz çıkarılmadı.
+"postür değerlendirmesi". **Plan onaylandı (2026-12-11, owner: "önerilerine katılıyorum"):** analiz **antrenörün
+tabletinde, panelin içinde, tarayıcıda** (MediaPipe Pose) — native modül/mağaza sürümü GEREKMEZ, üyenin sonuç kartı OTA;
+**sağlık rızası yoksa değerlendirme reddedilir**; KVKK metinleri postür yayına girdiği gün güncellenir (onay ekranı bir kez
+daha çıkar). Önce deneme: `/training/posture-trial` (hiçbir şey kaydetmez) — aynı kişi 3 çekimde ±3° içinde değilse durulur.
 
 **OR-141 · KVKK onay ekranı: aydınlatma zorunlu, açık rızalar ayrı ve isteğe bağlı.** (2026-12-10)
 
