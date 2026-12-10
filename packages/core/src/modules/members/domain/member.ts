@@ -74,6 +74,10 @@ export interface Member {
   // the request being raised twice. OPTIONAL: absent on every member who never asked.
   readonly deletionRequestedAt?: Instant
 
+  // KVKK onay ekranı (2026-12-10). The LATEST answer she gave on her phone; absent until she has
+  // answered once. Mirrors the last `member.consent_recorded` payload plus when it was given.
+  readonly consent?: MemberConsent
+
   readonly erased?: {
     readonly at: Instant
     readonly reason: ErasureReason
@@ -115,4 +119,11 @@ export function toMemberSnapshot(member: Member): MemberSnapshot {
     phoneLast4: member.phoneNormalized.slice(-4),
     membershipStatus: member.status === 'active' ? 'active' : 'inactive',
   }
+}
+
+export interface MemberConsent {
+  readonly noticeVersion: string
+  readonly health: { readonly granted: boolean; readonly version: string }
+  readonly campaign: { readonly granted: boolean; readonly version: string }
+  readonly at: Instant
 }

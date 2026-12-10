@@ -2675,3 +2675,14 @@ ya da yurt dışına GİTMEZ, bir yapay zekâ servisine gönderilmez; (2) **önc
 açılar/hizalar ve skor yazılır; (3) **antrenör çeker** (stüdyoda, aynı mesafe/ışık); (4) skorun formülü açık ve
 belgelenmiş (hangi sapma kaç puan); (5) sağlık verisi sayılır → ayrı açık rıza + aydınlatmaya satır; metin "teşhis" değil
 "postür değerlendirmesi". Native modül → mağaza sürümü gerekir (OTA inmez). Plan henüz çıkarılmadı.
+
+**OR-141 · KVKK onay ekranı: aydınlatma zorunlu, açık rızalar ayrı ve isteğe bağlı.** (2026-12-10)
+
+Owner *"sisteme ilk giriş yapan üyelerden kvvk ile alakalı tüm sözleşmeleri onaylamasını isteyelim"*; uyarı (toplu, zorunlu
+rıza Kurul'ca geçersiz sayılır) sonrası önerilen şekle ve olay şemasına *"tamam"*. Kurallar: (1) **aydınlatma** okundu
+onayı tek zorunlu adım; (2) **sağlık** ve **kampanya** rızaları ayrı kutu, hiçbiri zorunlu değil, reddeden uygulamayı tam
+kullanır; (3) mesafeli satış / ön bilgilendirme bu ekranda YOK (her satın almada ayrıca); (4) herkese çıkar (yalnız yeni
+üyeye değil) ve bir metnin sürümü değişince yeniden; (5) Profil > Kişisel verilerim'den her an değiştirilir/geri alınır;
+(6) kayıt `member.consent_recorded` — metin sürümleri + evet/hayır, kişisel veri yok; yalnızca üyenin kendisi verebilir
+(resepsiyon "onayladı" diyemez). Kampanya kutusu, ekranı hiç cevaplamamış üyede Ağustos'taki kağıt rıza bayrağından
+(`notificationPrefs.campaign`) gelir. Sürümler `apps/web/src/lib/legal.ts` (`LEGAL_DOCS`) — metin değişince sürümü artır.

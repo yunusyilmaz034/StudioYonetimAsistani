@@ -90,6 +90,7 @@ export default function RootLayout() {
             <Stack.Screen name="energy/settings" options={{ headerShown: true, title: 'Kalori Ayarları' }} />
             <Stack.Screen name="profile-edit" options={{ headerShown: true, title: 'Bilgilerimi Düzenle', presentation: 'modal' }} />
             <Stack.Screen name="contact" options={{ headerShown: true, title: 'İletişim' }} />
+            <Stack.Screen name="consent" options={{ headerShown: false, gestureEnabled: false }} />
             <Stack.Screen name="banner" options={{ headerShown: true, title: '' }} />
           </Stack>
         </AuthProvider>

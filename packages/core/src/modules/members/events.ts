@@ -61,6 +61,15 @@ export const MEMBER_ERASED = 'member.erased'
 // 2026-07-27). Distinct from `member.erased`: this is the REQUEST and the moment her access ended,
 // not the erasure itself — see the payload note below.
 export const MEMBER_DELETION_REQUESTED = 'member.deletion_requested'
+
+// KVKK onay ekranı (owner, 2026-12-10). The member, from her own phone, confirms she read the
+// aydınlatma notice and grants or withholds each açık rıza SEPARATELY. One event type covers giving,
+// changing and withdrawing — the payload is always the full picture at that moment, so the latest event
+// answers "what had she agreed to, under which text, and when" without replaying a history.
+//
+// Versions, not texts: the payload names WHICH version of each legal document she saw (the texts live
+// in the web app's legal registry). No PII — booleans and version strings only (#6).
+export const MEMBER_CONSENT_RECORDED = 'member.consent_recorded'
 export const ErasureReasons = [
   'kvkk_request',
   'duplicate',
@@ -137,6 +146,16 @@ export type MemberRestrictionClearedPayload = {
 // immediate and irreversible, and opens the erasure for a human to complete under the retention
 // rules. Apple's guideline requires the deletion to be INITIATED in the app; it explicitly allows
 // keeping what law requires.
+// `health` and `campaign` are each { granted, version }: a refusal is recorded as faithfully as a grant,
+// because "she was asked and said no" is a different fact from "she was never asked".
+export type ConsentChoice = { readonly granted: boolean; readonly version: string }
+export type MemberConsentRecordedPayload = {
+  readonly noticeVersion: string
+  readonly health: ConsentChoice
+  readonly campaign: ConsentChoice
+  readonly source: 'member_app'
+}
+
 export type MemberDeletionRequestedPayload = {
   readonly source: 'member_app' | 'member_portal'
 }

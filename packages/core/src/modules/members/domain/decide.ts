@@ -16,6 +16,7 @@ import {
   MEMBER_DEACTIVATED,
   MEMBER_DOCUMENT_ADDED,
   MEMBER_DOCUMENT_REMOVED,
+  MEMBER_CONSENT_RECORDED,
   MEMBER_DELETION_REQUESTED,
   MEMBER_ERASED,
   MEMBER_INVITED,
@@ -29,13 +30,14 @@ import {
   type MemberDeactivatedPayload,
   type MemberDocumentAddedPayload,
   type MemberDocumentRemovedPayload,
+  type MemberConsentRecordedPayload,
   type MemberDeletionRequestedPayload,
   type MemberErasedPayload,
   type MemberProfileUpdatedPayload,
   type MemberRegisteredPayload,
 } from '../events'
 import type { MemberDocument } from './document'
-import type { Member, MemberRestriction } from './member'
+import type { Member, MemberConsent, MemberRestriction } from './member'
 
 // Pure decision functions: (state, command, context) → events. No I/O, no clock,
 // no id minting (that is infrastructure — non-negotiable #7). The context carries
@@ -382,6 +384,64 @@ export function decideRequestDeletion(
   })
 }
 
+
+// ── KVKK onay ekranı (owner, 2026-12-10) ─────────────────────────────────────────────────────
+//
+// Her own answer, from her own phone. Rules, each with the failure it prevents:
+//   • **Only the member herself.** Reception ticking "she agreed" is exactly the consent the Kurul
+//     throws out. The actor must be `member`, and it must be HER (the use-case passes her own id).
+//   • **Every version must be named.** A consent that cannot say which text it agreed to proves nothing.
+//   • **Idempotent.** The same answer to the same texts writes nothing — opening the screen twice is not
+//     two acts. A changed answer, or a new text version, is a new event.
+//   • **No erased or deletion-requested member.** There is nobody left to agree.
+export function decideRecordConsent(
+  ctx: DecideContext,
+  current: Member,
+  input: Omit<MemberConsentRecordedPayload, 'source'>,
+): Result<{ next: Member; events: NewEvent<typeof MEMBER_CONSENT_RECORDED, MemberConsentRecordedPayload>[] }, DomainError> {
+  if (ctx.actor.type !== 'member' || (ctx.actor.id as string) !== (current.id as string)) {
+    return err({ code: 'consent_not_own' })
+  }
+  if (current.erased || current.deletionRequestedAt) {
+    return err({ code: 'consent_member_closed' })
+  }
+  const versions = [input.noticeVersion, input.health.version, input.campaign.version]
+  if (versions.some((v) => typeof v !== 'string' || v.trim() === '')) {
+    return err({ code: 'consent_version_missing' })
+  }
+  const prev = current.consent
+  if (
+    prev &&
+    prev.noticeVersion === input.noticeVersion &&
+    prev.health.granted === input.health.granted &&
+    prev.health.version === input.health.version &&
+    prev.campaign.granted === input.campaign.granted &&
+    prev.campaign.version === input.campaign.version
+  ) {
+    return ok({ next: current, events: [] })
+  }
+  const consent: MemberConsent = {
+    noticeVersion: input.noticeVersion,
+    health: { granted: input.health.granted, version: input.health.version },
+    campaign: { granted: input.campaign.granted, version: input.campaign.version },
+    at: ctx.now,
+  }
+  return ok({
+    next: { ...current, consent },
+    events: [
+      {
+        ...base(ctx, current),
+        type: MEMBER_CONSENT_RECORDED,
+        payload: {
+          noticeVersion: consent.noticeVersion,
+          health: consent.health,
+          campaign: consent.campaign,
+          source: 'member_app',
+        },
+      },
+    ],
+  })
+}
 
 // ── TC KİMLİK (owner, 2026-11-03) ─────────────────────────────────────────────────────────────
 //

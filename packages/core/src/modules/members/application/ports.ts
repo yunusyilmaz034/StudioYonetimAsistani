@@ -55,6 +55,10 @@ export interface MemberRepository {
   // kept, so the phone stays reserved until a future hard erasure.
   deactivate(ctx: TenantContext, member: Member, events: readonly NewEvent[]): Promise<void>
 
+  // KVKK onay ekranı: write ONLY the member's `consent` field (merge) + its events, atomically. Never a
+  // full-document write — this runs from the member's phone and must not race reception's edits.
+  recordConsent(ctx: TenantContext, member: Member, events: readonly NewEvent[]): Promise<void>
+
   // Member Workspace audit timeline (v1.18): the member's events (any aggregate that
   // stamped `related.memberId`), newest first, capped at `limit`. Equality-only query
   // (auto-indexed); sorted and sliced in memory, like listEntitlementEvents.

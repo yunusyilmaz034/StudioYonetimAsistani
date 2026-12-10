@@ -3,6 +3,7 @@ export type {
   Email,
   EmergencyContact,
   Member,
+  MemberConsent,
   MemberRestriction,
   MembershipStatus,
   MemberSnapshot,
@@ -56,6 +57,9 @@ export { eraseMember } from './application/erase-member'
 // App Store 5.1.1(v) — she asks from her own phone; her ACCESS ends immediately (the caller destroys
 // her login), the erasure itself stays break-glass under the statutory retention rules.
 export { requestMemberDeletion } from './application/request-deletion'
+export { recordMemberConsent } from './application/record-consent'
+export { decideRecordConsent } from './domain/decide'
+export { MEMBER_CONSENT_RECORDED, type ConsentChoice, type MemberConsentRecordedPayload } from './events'
 export { FirestorePiiPurger, type PurgePlan } from './infrastructure/purge'
 export { ErasureReasons, MEMBER_ERASED, type ErasureReason, type MemberErasedPayload } from './events'
 // v1.21 — the portal invite (D1/D2/D17).

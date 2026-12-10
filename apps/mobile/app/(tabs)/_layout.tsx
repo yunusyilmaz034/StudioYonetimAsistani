@@ -68,6 +68,15 @@ export default function TabsLayout() {
   const training = useFetch(api.training)
   const showPrograms = training.data ? training.data.showPrograms : true
 
+  // KVKK onay ekranı (owner, 2026-12-10): on her first open — and whenever a legal text's version
+  // changes — the server says `needsAnswer` and she is sent to answer once. If the call fails (offline,
+  // an older server), nothing happens: the app is never held hostage to a screen it cannot complete.
+  const consent = useFetch(api.consent)
+  const mustAnswer = consent.data?.needsAnswer === true
+  useEffect(() => {
+    if (user && mustAnswer) router.push('/consent')
+  }, [user, mustAnswer])
+
   // Register for push once she is signed in, and route a tapped notification to her inbox (M2).
   useEffect(() => {
     if (!user) return

@@ -4,6 +4,7 @@ import {
   decideAddDocument,
   decideClearRestriction,
   decideDeactivate,
+  decideRecordConsent,
   decideErase,
   decideIssueInvite,
   decidePortalActivated,
@@ -33,6 +34,7 @@ import portalLogin from './member.portal_login.v1.json'
 import restrictionSet from './member.restriction_set.v1.json'
 import documentAdded from './member.document_added.v1.json'
 import documentRemoved from './member.document_removed.v1.json'
+import consentRecorded from './member.consent_recorded.v1.json'
 
 // Golden fixtures (AD-33): the committed payload contract per event type. A change
 // to a payload shape fails here, forcing an explicit version bump + upcaster.
@@ -255,5 +257,52 @@ describe('portal event payloads (v1.21)', () => {
     expect(second.ok).toBe(true)
     if (!second.ok) return
     expect(second.value.events).toEqual([])
+  })
+})
+
+describe('member.consent_recorded (KVKK onay ekranı, 2026-12-10)', () => {
+  const self = { ...ctx, actor: { type: 'member' as const, id: 'mem_1' as unknown as StaffUserId }, source: 'member_app' }
+  const answer = {
+    noticeVersion: '2026-11-11.1',
+    health: { granted: true, version: '2026-08-18.1' },
+    campaign: { granted: false, version: '2026-08-18.1' },
+  }
+
+  it('carries versions + booleans only — a refusal is recorded as faithfully as a grant, and no PII', () => {
+    const r = decideRecordConsent(self, member, answer)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.value.events[0]?.payload).toEqual(consentRecorded)
+    expect(r.value.next.consent).toEqual({ ...answer, at: now })
+    const json = JSON.stringify(r.value.events[0]?.payload)
+    expect(json).not.toContain(member.fullName)
+    expect(json).not.toContain('905321234567')
+  })
+
+  it('refuses anyone but the member herself — reception cannot tick "she agreed"', () => {
+    expect(decideRecordConsent(ctx, member, answer)).toEqual({ ok: false, error: { code: 'consent_not_own' } })
+    const other = { ...self, actor: { type: 'member' as const, id: 'mem_2' as unknown as StaffUserId } }
+    expect(decideRecordConsent(other, member, answer)).toEqual({ ok: false, error: { code: 'consent_not_own' } })
+  })
+
+  it('refuses a blank version — a consent that cannot name its text proves nothing', () => {
+    const r = decideRecordConsent(self, member, { ...answer, health: { granted: true, version: ' ' } })
+    expect(r).toEqual({ ok: false, error: { code: 'consent_version_missing' } })
+  })
+
+  it('refuses a closed account', () => {
+    const r = decideRecordConsent(self, { ...member, deletionRequestedAt: now }, answer)
+    expect(r).toEqual({ ok: false, error: { code: 'consent_member_closed' } })
+  })
+
+  it('is idempotent; a changed answer or a new text version is a new event', () => {
+    const first = decideRecordConsent(self, member, answer)
+    if (!first.ok) throw new Error('first')
+    const again = decideRecordConsent(self, first.value.next, answer)
+    expect(again.ok && again.value.events.length).toBe(0)
+    const withdrawn = decideRecordConsent(self, first.value.next, { ...answer, health: { granted: false, version: '2026-08-18.1' } })
+    expect(withdrawn.ok && withdrawn.value.events.length).toBe(1)
+    const newText = decideRecordConsent(self, first.value.next, { ...answer, noticeVersion: '2026-12-10.1' })
+    expect(newText.ok && newText.value.events.length).toBe(1)
   })
 })

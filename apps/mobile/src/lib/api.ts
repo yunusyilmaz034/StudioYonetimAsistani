@@ -109,6 +109,9 @@ export const api = {
   crossTurnstile: (code: string) => post<ApiResult<TurnstileCross>>('/turnstile', { code }),
   inbox: () => get<readonly InboxItem[]>('/inbox'),
   markRead: (intentId: string) => post<ApiResult<unknown>>('/inbox', { intentId }),
+  // KVKK onay ekranı (owner, 2026-12-10).
+  consent: () => get<MemberConsentState>('/consent'),
+  setConsent: (answer: { health: boolean; campaign: boolean }) => post<ApiResult<{ recorded: boolean }>>('/consent', answer),
   prefs: () => get<NotificationPrefs>('/prefs'),
   setPrefs: (prefs: NotificationPrefs) => post<ApiResult<unknown>>('/prefs', prefs),
   // App Store 5.1.1(v). Her login is destroyed server-side; the app signs out afterwards because
@@ -306,4 +309,20 @@ export interface MealEditItemBody {
   readonly name: string
   readonly portion: MealPortion
   readonly kcalNormal: number | null
+}
+
+export interface MemberConsentState {
+  readonly required: {
+    readonly notice: { readonly version: string; readonly url: string }
+    readonly health: { readonly version: string; readonly url: string }
+    readonly campaign: { readonly version: string }
+  }
+  readonly current: {
+    readonly noticeVersion: string
+    readonly health: { readonly granted: boolean; readonly version: string }
+    readonly campaign: { readonly granted: boolean; readonly version: string }
+    readonly at: number
+  } | null
+  readonly needsAnswer: boolean
+  readonly defaults: { readonly health: boolean; readonly campaign: boolean }
 }

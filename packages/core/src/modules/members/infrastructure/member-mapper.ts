@@ -14,6 +14,7 @@ import type {
   Email,
   EmergencyContact,
   Member,
+  MemberConsent,
   MemberRestriction,
   MemberStats,
   MemberStatus,
@@ -29,6 +30,23 @@ const toTs = (i: Instant): Timestamp => Timestamp.fromMillis(i)
 const fromTs = (t: Timestamp): Instant => instant(t.toMillis())
 const nullableToTs = (i: Instant | null): Timestamp | null => (i === null ? null : toTs(i))
 const nullableFromTs = (t: Timestamp | null): Instant | null => (t === null ? null : fromTs(t))
+
+export function consentToFirestore(c: MemberConsent): DocumentData {
+  return { noticeVersion: c.noticeVersion, health: { ...c.health }, campaign: { ...c.campaign }, at: toTs(c.at) }
+}
+
+function consentFromFirestore(d: DocumentData): MemberConsent {
+  const choice = (x: unknown) => {
+    const o = (x ?? {}) as DocumentData
+    return { granted: o.granted === true, version: typeof o.version === 'string' ? o.version : '' }
+  }
+  return {
+    noticeVersion: typeof d.noticeVersion === 'string' ? d.noticeVersion : '',
+    health: choice(d.health),
+    campaign: choice(d.campaign),
+    at: fromTs(d.at as Timestamp),
+  }
+}
 
 export function memberToFirestore(m: Member): DocumentData {
   return {
@@ -54,6 +72,9 @@ export function memberToFirestore(m: Member): DocumentData {
     },
     // "Kısıtlı Üyelik" (Plus Phase 3) — the override rules + reason + note. Plain data; round-trips.
     restriction: m.restriction,
+    // KVKK onay ekranı (2026-12-10). Round-trips, so a full-document write by any other use-case (profile
+    // edit, deactivation) can never silently drop the record of what she agreed to.
+    ...(m.consent ? { consent: consentToFirestore(m.consent) } : {}),
     // The tombstone (AD-67). Written only when she has been erased — and it must ROUND-TRIP, or the
     // erasure stops being idempotent: a second run would not see that she was already forgotten and
     // would write a second `member.erased` event, making one act read as two in the audit.
@@ -96,6 +117,7 @@ export function memberFromFirestore(id: MemberId, data: DocumentData): Member {
     joinedAt: fromTs(data.joinedAt as Timestamp),
     stats: memberStats,
     restriction: (data.restriction as MemberRestriction | null | undefined) ?? null,
+    ...(data.consent ? { consent: consentFromFirestore(data.consent as DocumentData) } : {}),
     ...(data.erased
       ? {
           erased: {

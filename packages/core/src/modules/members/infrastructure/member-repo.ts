@@ -27,7 +27,7 @@ import type { Member } from '../domain/member'
 import type { MemberInvite } from '../domain/invite'
 import type { DocumentKind } from '../events'
 import type { MemberEventRecord, MemberRepository } from '../application/ports'
-import { eventToFirestore, memberFromFirestore, memberToFirestore } from './member-mapper'
+import { consentToFirestore, eventToFirestore, memberFromFirestore, memberToFirestore } from './member-mapper'
 
 // Thrown inside a transaction to abort it with the existing member's id, then
 // mapped to a phone_already_registered result outside.
@@ -139,6 +139,16 @@ export class FirestoreMemberRepository implements MemberRepository {
     const memberRef = this.members(ctx.studioId).doc(member.id)
     await this.db.runTransaction(async (tx) => {
       tx.set(memberRef, memberToFirestore(member))
+      this.writeEvents(ctx.studioId, tx, events)
+    })
+  }
+
+  async recordConsent(ctx: TenantContext, member: Member, events: readonly NewEvent[]): Promise<void> {
+    if (!member.consent) throw new Error('recordConsent: member has no consent to write')
+    const memberRef = this.members(ctx.studioId).doc(member.id)
+    const consent = consentToFirestore(member.consent)
+    await this.db.runTransaction(async (tx) => {
+      tx.set(memberRef, { consent, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
       this.writeEvents(ctx.studioId, tx, events)
     })
   }

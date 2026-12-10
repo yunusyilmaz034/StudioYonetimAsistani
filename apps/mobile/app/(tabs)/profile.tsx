@@ -194,7 +194,9 @@ export default function Ben() {
             <LinkRow icon="mail-outline" label="Mesajlarım" onPress={() => router.push('/messages')} />
             <LinkRow icon="time-outline" label="Rezervasyonlarım" onPress={() => router.push('/reservations')} />
             <LinkRow icon="wallet-outline" label="Cüzdanım" onPress={() => router.push('/wallet')} />
-            <LinkRow icon="call-outline" label="İletişim" onPress={() => router.push('/contact')} last />
+            <LinkRow icon="call-outline" label="İletişim" onPress={() => router.push('/contact')} />
+            {/* KVKK (2026-12-10): her açık rıza choices, changeable any time — KVKK requires withdrawal to be as easy as giving. */}
+            <LinkRow icon="shield-checkmark-outline" label="Kişisel verilerim" onPress={() => router.push('/consent')} last />
           </PremiumCard>
         </View>
       </FadeInUp>

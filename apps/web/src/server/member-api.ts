@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { available, collect, productPrices, DEFAULT_PREFS, FirestoreCatalogRepository, FirestoreMemberRepository, FirestoreSchedulingRepository, requestMemberDeletion, entriesUsed, FirestoreEntitlementRepository, FirestoreFinanceRepository, FirestoreNotificationRepository, money, newOperationId, sell, systemClock, type BranchId, type Entitlement, type FinanceDeps, type MemberId, type NotificationPrefs, type TenantContext } from '@studio/core'
+import { available, collect, productPrices, DEFAULT_PREFS, FirestoreCatalogRepository, FirestoreMemberRepository, FirestoreSchedulingRepository, requestMemberDeletion, recordMemberConsent, entriesUsed, FirestoreEntitlementRepository, FirestoreFinanceRepository, FirestoreNotificationRepository, money, newOperationId, sell, systemClock, type BranchId, type Entitlement, type FinanceDeps, type MemberId, type NotificationPrefs, type TenantContext } from '@studio/core'
 import type { RetailItem, StoredWallet } from '@studio/core/client'
 
 import { loadOccupancyNow } from './fitness-query'
@@ -8,6 +8,7 @@ import { adminAuth, adminDb, adminStorage, storageBucketName } from './firebase-
 import { memberClaimsToTenantContext, parseMemberClaims } from './member-claims'
 import type { MobileBanner, MobileBranding, MobileCampaign, MobileSettings } from './actions/mobile-settings'
 import { readWalletView } from './wallet-query'
+import { LEGAL_DOCS } from '@/lib/legal'
 
 // The mobile member API's authentication (AD-70). A native app has no `__session` cookie; it sends the
 // member's Firebase ID token as a Bearer header. We verify it EXACTLY the way the cookie is verified —
@@ -72,6 +73,59 @@ export async function memberPrefsGet(ctx: TenantContext, memberId: MemberId): Pr
 export async function memberPrefsSet(ctx: TenantContext, memberId: MemberId, prefs: NotificationPrefs) {
   await adminDb().doc(`studios/${ctx.studioId}/members/${memberId}`).set({ notificationPrefs: prefs }, { merge: true })
   return { ok: true as const }
+}
+
+// ── KVKK onay ekranı (owner, 2026-12-10) ─────────────────────────────────────────────────────
+//
+// The versions she must have answered come from the legal registry — the same numbers printed on the
+// pages she is linked to. When a text changes, its version changes, `needsAnswer` turns true, and the
+// app asks again. Campaign: if she has never answered here, the box starts from the studio's existing
+// paper-consent flag (owner, 2026-08-18); she can untick it.
+export function consentRequirements(origin: string) {
+  return {
+    notice: { version: LEGAL_DOCS.kvkk.version, url: `${origin}${LEGAL_DOCS.kvkk.path ?? '/kvkk'}` },
+    health: { version: LEGAL_DOCS.health_consent.version, url: `${origin}${LEGAL_DOCS.health_consent.path ?? '/acik-riza-saglik'}` },
+    campaign: { version: LEGAL_DOCS.marketing.version },
+  }
+}
+
+export async function memberConsentGet(ctx: TenantContext, memberId: MemberId, origin: string) {
+  const req = consentRequirements(origin)
+  const member = await new FirestoreMemberRepository(adminDb()).findById(ctx, memberId)
+  const prefs = await memberPrefsGet(ctx, memberId)
+  const c = member?.consent ?? null
+  const needsAnswer =
+    !c ||
+    c.noticeVersion !== req.notice.version ||
+    c.health.version !== req.health.version ||
+    c.campaign.version !== req.campaign.version
+  return {
+    required: req,
+    current: c ? { noticeVersion: c.noticeVersion, health: c.health, campaign: c.campaign, at: Number(c.at) } : null,
+    needsAnswer,
+    defaults: { health: c?.health.granted ?? false, campaign: c ? c.campaign.granted : prefs.campaign },
+  }
+}
+
+export async function memberConsentSet(
+  ctx: TenantContext,
+  memberId: MemberId,
+  answer: { readonly health: boolean; readonly campaign: boolean },
+) {
+  // The versions are the SERVER's current ones, never the client's: she answered the texts we serve now.
+  const req = consentRequirements('')
+  const deps = { repo: new FirestoreMemberRepository(adminDb()), clock: systemClock }
+  const r = await recordMemberConsent(deps, ctx, {
+    memberId,
+    noticeVersion: req.notice.version,
+    health: { granted: answer.health, version: req.health.version },
+    campaign: { granted: answer.campaign, version: req.campaign.version },
+  })
+  if (!r.ok) return r
+  // Campaign sends read `notificationPrefs.campaign`; keep it in step with what she just said.
+  const prefs = await memberPrefsGet(ctx, memberId)
+  if (prefs.campaign !== answer.campaign) await memberPrefsSet(ctx, memberId, { ...prefs, campaign: answer.campaign })
+  return { ok: true as const, value: { recorded: r.value.recorded } }
 }
 
 // M2 — register (or refresh) a device's Expo push token. Idempotent by a hash of the token; the raw

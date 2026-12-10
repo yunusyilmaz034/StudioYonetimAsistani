@@ -22,6 +22,12 @@ export function domainErrorMessage(error: DomainError): string {
       return 'En az bir sayfa yükleyin.'
     case 'document_not_found':
       return 'Belge bulunamadı.'
+    case 'consent_not_own':
+      return 'Onayı yalnızca üyenin kendisi verebilir.'
+    case 'consent_member_closed':
+      return 'Bu üyelik kapatılmış.'
+    case 'consent_version_missing':
+      return 'Onaylanan metnin sürümü belirtilmeli.'
     case 'branch_mismatch':
       return 'Seçilen salon bu şubeye ait değil.'
     case 'invalid_time_range':
