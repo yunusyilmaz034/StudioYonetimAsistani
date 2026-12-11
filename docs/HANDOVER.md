@@ -346,6 +346,12 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   cevapsız → 30 Ocak 2027'ye kadar sarı uyarı (engellemez), sonra ret. Mobil: onay ekranında "Vermezsen: …" satırları,
   Ölçümlerim'de "İzni aç" düğmesi; hayır demiş 4 üyeye ekran bir kez daha çıkar. ⏳ OTA (owner), sonra: hayır'da kalanların
   2 eski ölçümünü silme kararı (owner) · resepsiyon kağıt formları Belgeler'e "Açık rıza" türünde yükleyecek.
+  **SİLİNECEK OLARAK İŞARETLİ — SİLME YOK** (owner 11 Ara: *"kayıtları silme silinecekler diye işaretle yine bakarız"*).
+  Sağlığa hayır diyen ve ölçümü olan 2 üye; ikinci cevaptan sonra owner'a tekrar sorulacak, ancak onunla silinir
+  (`removeMeasurement`, panel Sil — olaylı):
+  · `mem_01KXN391Q7RRN4X0BWHZJ8TF26` → `mea_01M6QT8X0NMQ3P7DWWREVZ01XT` (6 Kas 2026)
+  · `mem_01KZ461ACD6K9ZA1YQQGTW18BW` → `mea_01KZ5X09Q7XWDK88NXCP9YJBFG` (4 Ağu 2026)
+  İzni sonradan açarsa kaydı kalır, işaret düşer. Gelişim fotoğrafı yok.
 - **11 Aralık: Postür denemesi sayfası ([[OR-140]]).** `/training/posture-trial` (owner + antrenör; menüde yok, adresle
   açılır). Fotoğraf tarayıcıda ölçülür, hiçbir yere gitmez/kaydedilmez; model + wasm Google/jsDelivr'dan indirilir.
   Ölçümler `apps/web/src/lib/posture/metrics.ts` (testli). ⏳ Owner + Işıl stüdyoda tablet+tripodla deneyecek: aynı kişi
