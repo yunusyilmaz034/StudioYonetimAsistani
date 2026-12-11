@@ -2684,6 +2684,13 @@ fotoğraf + analiz + skor **yalnızca o telefonda** kalır (panel/tablet modeli 
 owner *"orada bir checkbox çıkartalım kvvk izni onun içinde ayrı alalım"* → o anda AYRI bir açık rıza kutusu (postür raporu
 rızası, kendi metni ve sürümü); yalnızca RAPOR (tarih, açılar, skor) gider, **fotoğraf asla**; üye "Stüdyodan sil" ile
 geri alır → raporlar silinir. Telefon silinirse stüdyoya gönderilmiş raporlar geri gelir, fotoğraflar gelmez.
+**Onaylandı (2026-12-11, owner: "ikisi de tamam"):** (a) rıza metni — *"Postür raporumun (ölçüm tarihi, açı değerleri ve
+postür skoru) gelişimimin takibi amacıyla stüdyoya gönderilmesine ve saklanmasına açık rıza veriyorum. Fotoğraflarım
+gönderilmez, yalnızca telefonumda kalır. Raporlar stüdyonun yazılım altyapısını sağlayan Google'ın Avrupa Birliği'ndeki
+sunucularında saklanır. Rızamı dilediğim an uygulamadaki "Stüdyodan sil" ile geri alabilirim; bu durumda raporlarım
+silinir."* — işaretsiz kutu, kendi sürümü; (b) olaylar — `posture.report_shared` {reportId, takenOn, consentVersion,
+formulaVersion, metrics: ad listesi} (açı/skor değerleri olaya GİRMEZ, rapor durumunda) ve `posture.report_deleted`
+{reportId, reason: 'member_request' | 'consent_withdrawn'}. Uygulama, deneme sonucu (±3°) geldikten sonra başlar.
 
 **OR-141 · KVKK onay ekranı: aydınlatma zorunlu, açık rızalar ayrı ve isteğe bağlı.** (2026-12-10)
 
