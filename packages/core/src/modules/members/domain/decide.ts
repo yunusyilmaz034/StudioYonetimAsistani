@@ -443,6 +443,30 @@ export function decideRecordConsent(
   })
 }
 
+// ── Sağlık verisi izni: kim ölçülebilir? (owner, 2026-12-11 — seçenek A) ───────────────────────
+//
+// Health data (measurements, progress photos) is processed only on açık rıza. The app stays open to
+// everyone; what needs health data is what needs the consent. In order:
+//   • she said YES in the app            → allowed
+//   • she said NO in the app             → refused — her newest statement wins, even over an old paper form
+//   • not answered, signed paper açık rıza form archived → allowed
+//   • not answered, no form archived:
+//       – before `graceUntil` → allowed but UNVERIFIED (owner: transition until 30 Ocak 2027 — the paper
+//         forms exist in the studio but none had been archived; the desk is warned, not stopped)
+//       – after it            → refused
+export function healthDataPermission(
+  consent: MemberConsent | undefined,
+  hasPaperExplicitConsent: boolean,
+  now: Instant,
+  graceUntil: Instant,
+): Result<{ readonly unverified: boolean }, DomainError> {
+  if (consent?.health.granted) return ok({ unverified: false })
+  if (consent) return err({ code: 'health_consent_declined' })
+  if (hasPaperExplicitConsent) return ok({ unverified: false })
+  if (now < graceUntil) return ok({ unverified: true })
+  return err({ code: 'health_consent_missing' })
+}
+
 // ── TC KİMLİK (owner, 2026-11-03) ─────────────────────────────────────────────────────────────
 //
 // For the invoice. The official checksum is checked so a mistyped digit is caught at the desk rather

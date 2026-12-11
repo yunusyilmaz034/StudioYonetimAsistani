@@ -34,6 +34,9 @@ import {
   type CheckIn,
   retractProgramVersion,
   restoreProgramVersion,
+  FirestoreMemberRepository,
+  healthDataPermission,
+  type DomainError,
 } from '@studio/core'
 import { z } from 'zod'
 
@@ -45,6 +48,7 @@ import { ForbiddenError, requireMemberContext, requireTenantContext } from '../a
 import { aiBuildProgram } from '../ai/program-ai'
 import { readMeasurementPdf } from '../measurement-pdf'
 import { adminDb, adminStorage, storageBucketName } from '../firebase-admin'
+import { HEALTH_CONSENT_GRACE_UNTIL } from '@/lib/legal'
 
 // ── TRAINING & PROGRESS web actions (Plus Phase 7). Roles (§13): Owner all; Trainer her own members;
 //    Reception sees only that a programme EXISTS (a boolean, never content, never a photo); Member her
@@ -72,6 +76,25 @@ function assertTrainerOwns(ctx: TenantContext, trainerId: string): void {
 
 // Is this staff principal allowed to see this member's training CONTENT (programmes, measurements,
 // photos)? Owner/platform_admin yes; a trainer only if she has a programme for the member.
+// SAĞLIK VERİSİ İZNİ (owner, 2026-12-11 — seçenek A, geçiş 30 Ocak 2027). Measurements and progress photos
+// are health data: the rule lives in core (`healthDataPermission`); this only loads what it needs — her
+// latest in-app answer, and whether a signed paper açık rıza form is in her document archive.
+async function healthConsentFor(ctx: TenantContext, memberId: string): Promise<{ refusal: DomainError | null; unverified: boolean }> {
+  const members = new FirestoreMemberRepository(adminDb())
+  const member = await members.findById(ctx, memberId as MemberId)
+  if (!member) return { refusal: null, unverified: false }
+  const paper = member.consent ? false : (await members.listDocuments(ctx, memberId as MemberId)).some((d) => d.kind === 'explicit_consent')
+  const r = healthDataPermission(member.consent, paper, systemClock.now(), instant(HEALTH_CONSENT_GRACE_UNTIL))
+  return r.ok ? { refusal: null, unverified: r.value.unverified } : { refusal: r.error, unverified: false }
+}
+
+/** For the panel's measurement / photo forms — said BEFORE anyone types. */
+export async function healthConsentStatusAction(memberId: string): Promise<{ refusal: DomainError | null; unverified: boolean }> {
+  const ctx = await requireTenantContext(TRAINER)
+  await assertMayReadMemberContent(ctx, memberId)
+  return healthConsentFor(ctx, memberId)
+}
+
 async function assertMayReadMemberContent(ctx: TenantContext, memberId: string): Promise<void> {
   const a = actorRef(ctx)
   if (a.type === 'owner' || a.type === 'platform_admin') return
@@ -412,6 +435,8 @@ export async function recordMeasurementAction(input: unknown) {
   const p = z.object(measurementFields).parse(input)
   const ctx = await requireTenantContext(TRAINER)
   await assertMayReadMemberContent(ctx, p.memberId)
+  const { refusal } = await healthConsentFor(ctx, p.memberId)
+  if (refusal) return { ok: false as const, error: refusal }
   return recordMeasurement(trainingDeps(), ctx, p, STAFF_SOURCE)
 }
 
@@ -419,6 +444,8 @@ export async function correctMeasurementAction(input: unknown) {
   const p = z.object({ ...measurementFields, correctedFrom: z.string().min(1), note: z.string().min(1) }).parse(input)
   const ctx = await requireTenantContext(TRAINER)
   await assertMayReadMemberContent(ctx, p.memberId)
+  const { refusal } = await healthConsentFor(ctx, p.memberId)
+  if (refusal) return { ok: false as const, error: refusal }
   return correctMeasurement(trainingDeps(), ctx, p, STAFF_SOURCE)
 }
 
@@ -635,6 +662,8 @@ export async function addProgressPhotoAction(input: unknown) {
   await assertMayReadMemberContent(ctx, p.memberId)
   const prefix = `studios/${ctx.studioId}/members/${p.memberId}/progress/`
   if (!p.storagePath.startsWith(prefix)) return { ok: false as const, error: { code: 'note_required' as const } }
+  const { refusal } = await healthConsentFor(ctx, p.memberId)
+  if (refusal) return { ok: false as const, error: refusal }
   return addPhoto(trainingDeps(), ctx, p, STAFF_SOURCE)
 }
 

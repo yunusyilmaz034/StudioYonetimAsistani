@@ -8,7 +8,7 @@ import { adminAuth, adminDb, adminStorage, storageBucketName } from './firebase-
 import { memberClaimsToTenantContext, parseMemberClaims } from './member-claims'
 import type { MobileBanner, MobileBranding, MobileCampaign, MobileSettings } from './actions/mobile-settings'
 import { readWalletView } from './wallet-query'
-import { LEGAL_DOCS } from '@/lib/legal'
+import { CONSENT_REASK, LEGAL_DOCS } from '@/lib/legal'
 
 // The mobile member API's authentication (AD-70). A native app has no `__session` cookie; it sends the
 // member's Firebase ID token as a Bearer header. We verify it EXACTLY the way the cookie is verified —
@@ -98,7 +98,8 @@ export async function memberConsentGet(ctx: TenantContext, memberId: MemberId, o
     !c ||
     c.noticeVersion !== req.notice.version ||
     c.health.version !== req.health.version ||
-    c.campaign.version !== req.campaign.version
+    c.campaign.version !== req.campaign.version ||
+    (!c.health.granted && Number(c.at) < CONSENT_REASK.healthDeclinedBefore)
   return {
     required: req,
     current: c ? { noticeVersion: c.noticeVersion, health: c.health, campaign: c.campaign, at: Number(c.at) } : null,

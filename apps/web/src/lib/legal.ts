@@ -50,6 +50,17 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
   early_start: { key: 'early_start', title: 'Cayma Süresi Dolmadan Hizmete Başlama Onayı', version: '2026-08-18.1', path: null },
 }
 
+// KVKK onay ekranı — ONE more ask (owner, 2026-12-11). The first screen did not say what a "no" costs, and
+// 4 members declined health without knowing it means no measurements. Everyone who declined health before
+// this moment sees the screen once more, now with the consequence under each box; an answer given after it
+// is final until a text version changes.
+export const CONSENT_REASK = { healthDeclinedBefore: Date.parse('2026-12-12T03:00:00+03:00') } as const
+
+// Sağlık verisi izni — GEÇİŞ SÜRESİ (owner, 2026-12-11: "son tarih 30 ocak olsun"). Until the END of 30 Ocak
+// 2027, a member who has not answered in the app and has no paper form archived can still be measured, with
+// a warning; from 31 Ocak 00:00 the measurement is refused. A "no" in the app is refused from day one.
+export const HEALTH_CONSENT_GRACE_UNTIL = Date.parse('2027-01-31T00:00:00+03:00')
+
 /** Human date shown at the top of every legal page. */
 export const LEGAL_UPDATED = '18 Ağustos 2026'
 

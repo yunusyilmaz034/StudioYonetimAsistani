@@ -176,6 +176,10 @@ export type DomainError =
   | { readonly code: 'consent_not_own' }
   | { readonly code: 'consent_member_closed' }
   | { readonly code: 'consent_version_missing' }
+  // Health data (measurements, progress photos) needs her açık rıza: refused if she said no in the app, or
+  // if she never answered and no signed paper form is archived.
+  | { readonly code: 'health_consent_declined' }
+  | { readonly code: 'health_consent_missing' }
   // ── KVKK erasure (v1.26 · AD-67) ──
   // Erasure is a BREAK-GLASS act, not an operation. Reception must not be able to make a member
   // disappear — and neither must the owner, in the middle of an argument.

@@ -2702,3 +2702,15 @@ kullanır; (3) mesafeli satış / ön bilgilendirme bu ekranda YOK (her satın a
 (6) kayıt `member.consent_recorded` — metin sürümleri + evet/hayır, kişisel veri yok; yalnızca üyenin kendisi verebilir
 (resepsiyon "onayladı" diyemez). Kampanya kutusu, ekranı hiç cevaplamamış üyede Ağustos'taki kağıt rıza bayrağından
 (`notificationPrefs.campaign`) gelir. Sürümler `apps/web/src/lib/legal.ts` (`LEGAL_DOCS`) — metin değişince sürümü artır.
+
+**OR-142 · Sağlık verisi izni yoksa ölçüm/gelişim fotoğrafı yok — uygulama açık kalır (seçenek A); geçiş 30 Ocak 2027.** (2026-12-11)
+
+Owner *"işaretlemezse hiç uygulamayı kullanmasın"* dedi; uyarı (hizmeti rızaya bağlamak rızayı geçersiz kılar) sonrası
+*"tamam A olsun"*. Kural (`healthDataPermission`, core): uygulamada **evet** → izin; **hayır** → ret (en yeni beyan kazanır,
+eski kağıt formdan bile); **cevap yok + imzalı kağıt açık rıza formu Belgeler'de** → izin; **cevap yok + form yok** →
+**30 Ocak 2027 sonuna kadar uyarıyla izin**, 31 Ocak'tan itibaren ret (owner: *"2 olsun son tarih 30 ocak olsun"*; tarih
+`HEALTH_CONSENT_GRACE_UNTIL`, `apps/web/src/lib/legal.ts`). Kapsam: ölçüm kaydı/düzeltmesi + gelişim fotoğrafı (silme serbest).
+Onay ekranında her kutunun altında "Vermezsen: …" açıklaması; 12 Aralık 03:00'ten önce sağlığa **hayır** demiş üyeye ekran
+bir kez daha çıkar (`CONSENT_REASK`). Owner: *"silmeden önce bu kişileri bir kez daha çıkarmalıyız"* → hayır diyenlerin eski
+ölçümleri ancak ikinci cevaptan sonra, owner onayıyla silinir. Kampanya izni: kağıt form geçerli; uygulamadaki daha yeni
+"hayır" onu geçer. 11 Aralık: Belgeler'de HİÇ açık rıza formu yoktu (379 aktif üye cevapsız) — formlar yüklenmeli.

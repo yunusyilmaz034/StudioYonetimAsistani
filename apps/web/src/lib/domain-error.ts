@@ -28,6 +28,10 @@ export function domainErrorMessage(error: DomainError): string {
       return 'Bu üyelik kapatılmış.'
     case 'consent_version_missing':
       return 'Onaylanan metnin sürümü belirtilmeli.'
+    case 'health_consent_declined':
+      return 'Bu üye uygulamada sağlık verisi izni vermedi; ölçüm ve fotoğraf kaydedilemez. Üye izni Profil > Kişisel verilerim bölümünden açabilir.'
+    case 'health_consent_missing':
+      return 'Bu üyenin sağlık verisi izni yok. Üye uygulamada Profil > Kişisel verilerim bölümünden izin versin ya da imzalı açık rıza formu belge arşivine yüklensin.'
     case 'branch_mismatch':
       return 'Seçilen salon bu şubeye ait değil.'
     case 'invalid_time_range':

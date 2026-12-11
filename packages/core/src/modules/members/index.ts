@@ -58,7 +58,7 @@ export { eraseMember } from './application/erase-member'
 // her login), the erasure itself stays break-glass under the statutory retention rules.
 export { requestMemberDeletion } from './application/request-deletion'
 export { recordMemberConsent } from './application/record-consent'
-export { decideRecordConsent } from './domain/decide'
+export { decideRecordConsent, healthDataPermission } from './domain/decide'
 export { MEMBER_CONSENT_RECORDED, type ConsentChoice, type MemberConsentRecordedPayload } from './events'
 export { FirestorePiiPurger, type PurgePlan } from './infrastructure/purge'
 export { ErasureReasons, MEMBER_ERASED, type ErasureReason, type MemberErasedPayload } from './events'

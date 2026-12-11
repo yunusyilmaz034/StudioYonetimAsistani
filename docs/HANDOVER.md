@@ -342,6 +342,10 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Data Controller; teslim: stüdyo adresi, alıcı Işıl Yılmaz. Bekleyen: Google'ın imzalı 3 nüshası kargoyla → Işıl imzalar →
   5 iş günü içinde Kurul bildirimi → 1 nüsha + bildirim no ELIG Gürkaynak'a 5 iş günü içinde. ⚠️ Ödeme profilinin şirket adına
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
+- **11 Aralık: Sağlık izni olmadan ölçüm yok ([[OR-142]]).** Panel: ölçüm/fotoğraf formu izne bakar; hayır → ret + uyarı,
+  cevapsız → 30 Ocak 2027'ye kadar sarı uyarı (engellemez), sonra ret. Mobil: onay ekranında "Vermezsen: …" satırları,
+  Ölçümlerim'de "İzni aç" düğmesi; hayır demiş 4 üyeye ekran bir kez daha çıkar. ⏳ OTA (owner), sonra: hayır'da kalanların
+  2 eski ölçümünü silme kararı (owner) · resepsiyon kağıt formları Belgeler'e "Açık rıza" türünde yükleyecek.
 - **11 Aralık: Postür denemesi sayfası ([[OR-140]]).** `/training/posture-trial` (owner + antrenör; menüde yok, adresle
   açılır). Fotoğraf tarayıcıda ölçülür, hiçbir yere gitmez/kaydedilmez; model + wasm Google/jsDelivr'dan indirilir.
   Ölçümler `apps/web/src/lib/posture/metrics.ts` (testli). ⏳ Owner + Işıl stüdyoda tablet+tripodla deneyecek: aynı kişi

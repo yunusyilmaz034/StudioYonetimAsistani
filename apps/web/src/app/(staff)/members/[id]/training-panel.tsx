@@ -63,6 +63,7 @@ import {
   publishProgramVersionAction,
   parseMeasurementPdfAction,
   recordMeasurementAction,
+  healthConsentStatusAction,
   removeProgressPhotoAction,
   mayHaveProgramAction,
   retractProgramVersionAction,
@@ -127,11 +128,31 @@ function BooleanTrainingView({ memberId }: { memberId: string }) {
 
 // ── Owner / trainer: the full workspace ─────────────────────────────────────────────────────────
 function FullTrainingPanel({ memberId, studioId }: { memberId: string; studioId: string }) {
+  // SAĞLIK VERİSİ İZNİ (owner, 2026-12-11 — seçenek A, geçiş 30 Ocak 2027): said BEFORE anyone types a
+  // measurement. The server refuses the save anyway; this spares the trainer a form that cannot be kept,
+  // and during the transition warns without stopping.
+  const [status, setStatus] = useState<Awaited<ReturnType<typeof healthConsentStatusAction>> | null>(null)
+  useEffect(() => {
+    void healthConsentStatusAction(memberId).then(setStatus, () => setStatus(null))
+  }, [memberId])
+  const refusal = status?.refusal ?? null
+  const blocked = Boolean(refusal)
   return (
     <div className="space-y-6">
       <ProgramsSection memberId={memberId} />
-      <MeasurementsSection memberId={memberId} />
-      <PhotosSection memberId={memberId} studioId={studioId} />
+      {refusal ? (
+        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          <strong>Sağlık verisi izni yok.</strong> {domainErrorMessage(refusal)}
+        </div>
+      ) : status?.unverified ? (
+        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          <strong>Sağlık izni sistemde kayıtlı değil.</strong> Üye uygulamada Profil &gt; Kişisel verilerim&apos;den izin
+          verebilir ya da imzalı açık rıza formu Belgeler&apos;e yüklenebilir. <strong>30 Ocak&apos;tan sonra</strong> izni
+          olmayan üyeye ölçüm girilemeyecek.
+        </div>
+      ) : null}
+      <MeasurementsSection memberId={memberId} blocked={blocked} />
+      <PhotosSection memberId={memberId} studioId={studioId} blocked={blocked} />
     </div>
   )
 }
@@ -1164,7 +1185,7 @@ function ProgramBuilderSheet({
 }
 
 // ── Measurements ────────────────────────────────────────────────────────────────────────────────
-function MeasurementsSection({ memberId }: { memberId: string }) {
+function MeasurementsSection({ memberId, blocked = false }: { memberId: string; blocked?: boolean }) {
   const [rows, setRows] = useState<readonly Measurement[] | null>(null)
   const [recording, setRecording] = useState(false)
   const [correcting, setCorrecting] = useState<Measurement | null>(null)
@@ -1188,7 +1209,7 @@ function MeasurementsSection({ memberId }: { memberId: string }) {
       title="Ölçümler"
       hint={rows ? `${rows.length}` : ''}
       actions={
-        <Button size="sm" onClick={() => setRecording(true)}>
+        <Button size="sm" disabled={blocked} onClick={() => setRecording(true)}>
           <PlusIcon /> Ölçüm Ekle
         </Button>
       }
@@ -1662,7 +1683,7 @@ interface PhotoRow {
   url: string | null
 }
 
-function PhotosSection({ memberId, studioId }: { memberId: string; studioId: string }) {
+function PhotosSection({ memberId, studioId, blocked = false }: { memberId: string; studioId: string; blocked?: boolean }) {
   const [rows, setRows] = useState<readonly PhotoRow[] | null>(null)
   const [filter, setFilter] = useState<'all' | 'front' | 'side' | 'back'>('all')
   const [uploading, setUploading] = useState(false)
@@ -1682,7 +1703,7 @@ function PhotosSection({ memberId, studioId }: { memberId: string; studioId: str
       title="Fotoğraflar"
       hint={rows ? `${rows.length}` : ''}
       actions={
-        <Button size="sm" onClick={() => setUploading(true)}>
+        <Button size="sm" disabled={blocked} onClick={() => setUploading(true)}>
           <UploadIcon /> Fotoğraf Ekle
         </Button>
       }

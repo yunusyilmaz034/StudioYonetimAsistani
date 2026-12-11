@@ -45,6 +45,10 @@ export default function Training() {
   // are hers to log whatever she bought. A failed load shows nothing rather than an error on a tab
   // that is about something else.
   const energy = useFetch(() => api.energy(1))
+  // SAĞLIK İZNİ (owner, 2026-12-11): a member who has not granted it cannot be measured — say so where
+  // her measurements would be, with the way to change it one tap away. Load failure ⇒ say nothing.
+  const consent = useFetch(api.consent)
+  const noHealthConsent = consent.data ? !consent.data.current?.health.granted : false
   if (loading && !data) return <ScreenSkeleton />
   const t2 = data as TrainingBundle | null
   const showPrograms = t2?.showPrograms ?? true
@@ -150,7 +154,17 @@ export default function Training() {
         <FadeInUp index={2}>
           <View>
             <SectionHeader>Son ölçüm</SectionHeader>
-            <EmptyState icon="pulse-outline" title="Henüz ölçüm kaydın yok" body="İlk ölçümünü resepsiyondan isteyebilirsin." />
+            {noHealthConsent ? (
+              <EmptyState
+                icon="shield-checkmark-outline"
+                title="Ölçüm için sağlık iznin gerekli"
+                body="Vücut ölçümün alınabilmesi ve sana özel program hazırlanabilmesi için sağlık verisi iznini açman gerekiyor."
+                cta="İzni aç"
+                onCta={() => router.push('/consent')}
+              />
+            ) : (
+              <EmptyState icon="pulse-outline" title="Henüz ölçüm kaydın yok" body="İlk ölçümünü resepsiyondan isteyebilirsin." />
+            )}
           </View>
         </FadeInUp>
       )}

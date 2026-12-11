@@ -16,8 +16,8 @@ import { space, typo as t, usePalette } from '@/theme'
 //   • AÇIK RIZA — she agrees, or not. Each one is its own box, and NEITHER is required: the app works the
 //     same with both empty. A consent that is a condition of service is not freely given (KVKK m.5/m.6).
 //
-// Shown when the server says `needsAnswer` — her first open, and again whenever a text's version
-// changes. Also reachable from Profil (`?from=profile`) to change her answer; there it can be closed.
+// Shown when the server says `needsAnswer` — her first open, again whenever a text's version changes,
+// and once more for anyone who declined health before the consequences were spelled out (2026-12-11). Also reachable from Profil (`?from=profile`) to change her answer; there it can be closed.
 function Box({ checked, onPress, children }: { checked: boolean; onPress: () => void; children: React.ReactNode }) {
   const p = usePalette()
   return (
@@ -70,7 +70,7 @@ export default function Consent() {
       <View style={{ gap: space(4), paddingVertical: space(4) }}>
         <View style={{ gap: space(1.5) }}>
           <Txt role="h2">Kişisel verilerin</Txt>
-          <Txt role="body" tone="secondary">Uygulamayı kullanmadan önce verilerini nasıl işlediğimizi okumanı istiyoruz. Aşağıdaki izinler isteğe bağlı; vermesen de uygulamanın tamamını kullanabilirsin.</Txt>
+          <Txt role="body" tone="secondary">Uygulamayı kullanmadan önce verilerini nasıl işlediğimizi okumanı istiyoruz. Aşağıdaki izinler uygulamayı kullanmak için zorunlu değil; vermezsen yalnızca altında yazan hizmetler verilemez.</Txt>
         </View>
 
         <PremiumCard>
@@ -88,12 +88,14 @@ export default function Consent() {
             <Txt role="h3">İzinlerin (isteğe bağlı)</Txt>
             <Box checked={health} onPress={() => setHealth((v) => !v)}>
               <Txt role="caption" tone="secondary">Sağlık bilgilerimin (vücut ölçümleri, beyan ettiğim rahatsızlıklar) antrenmanımın güvenli ve bana uygun yürütülmesi için işlenmesine açık rıza veriyorum.</Txt>
+              <Txt role="caption" tone="muted">Vermezsen: vücut ölçümün alınamaz, gelişim fotoğrafın çekilemez, sana özel antrenman programı hazırlanamaz.</Txt>
               <Pressable onPress={link(data.required.health.url)} hitSlop={8}>
                 <Text style={[t.caption, { color: p.primary }]}>Açık rıza metnini oku</Text>
               </Pressable>
             </Box>
             <Box checked={campaign} onPress={() => setCampaign((v) => !v)}>
               <Txt role="caption" tone="secondary">Kampanya ve duyurulardan haberdar olmak için bana ileti gönderilmesine izin veriyorum.</Txt>
+              <Txt role="caption" tone="muted">Vermezsen: kampanya ve indirim duyurularını sana gönderemeyiz.</Txt>
             </Box>
             <Txt role="caption" tone="muted">İzinlerini istediğin zaman Profil &gt; Kişisel verilerim bölümünden değiştirebilirsin.</Txt>
           </View>
