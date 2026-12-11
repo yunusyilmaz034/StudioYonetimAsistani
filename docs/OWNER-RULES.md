@@ -2678,6 +2678,12 @@ belgelenmiş (hangi sapma kaç puan); (5) sağlık verisi sayılır → ayrı a�
 tabletinde, panelin içinde, tarayıcıda** (MediaPipe Pose) — native modül/mağaza sürümü GEREKMEZ, üyenin sonuç kartı OTA;
 **sağlık rızası yoksa değerlendirme reddedilir**; KVKK metinleri postür yayına girdiği gün güncellenir (onay ekranı bir kez
 daha çıkar). Önce deneme: `/training/posture-trial` (hiçbir şey kaydetmez) — aynı kişi 3 çekimde ±3° içinde değilse durulur.
+**Model değişti (2026-12-11, owner):** *"tüm analiz ve fotoğraflar client cihazda kalsın … panele vs yansımasın"* →
+analiz **üye uygulamasında, üyenin kendi telefonunda**; antrenör stüdyoda üyenin telefonuyla çeker ve telefonda yorumlar;
+fotoğraf + analiz + skor **yalnızca o telefonda** kalır (panel/tablet modeli yerine). İsteğe bağlı **"Stüdyoya da kaydet"**:
+owner *"orada bir checkbox çıkartalım kvvk izni onun içinde ayrı alalım"* → o anda AYRI bir açık rıza kutusu (postür raporu
+rızası, kendi metni ve sürümü); yalnızca RAPOR (tarih, açılar, skor) gider, **fotoğraf asla**; üye "Stüdyodan sil" ile
+geri alır → raporlar silinir. Telefon silinirse stüdyoya gönderilmiş raporlar geri gelir, fotoğraflar gelmez.
 
 **OR-141 · KVKK onay ekranı: aydınlatma zorunlu, açık rızalar ayrı ve isteğe bağlı.** (2026-12-10)
 
