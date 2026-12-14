@@ -82,7 +82,10 @@ module.exports = () => ({
     // 1.8.0 (owner, 2026-10-13) — KALORİ TAKİBİ. Markette 1.7.4 vardı (`pnpm android:tracks`, ölçüldü).
     // Küçük sürüm, çünkü yeni ekranlar geliyor: sihirbaz, günlük halka, gün detayı, geçmiş, kardiyo
     // aleti fotoğrafı. Mağaza turu ŞART — kamera izin cümlesi değişti (native), OTA taşıyamaz.
-    version: '1.9.0',
+    //
+    // 1.10.0 (owner, 2026-12-14) — EKRAN GÖRÜNTÜSÜ ENGELİ: "ekran fotosu almasın kimse". Yeni native modül
+    // (`expo-screen-capture`) → mağaza turu ŞART, OTA taşıyamaz; yeni runtime 1.10.0, 1.9.0'a JS inmez.
+    version: '1.10.0',
     // ── OTA GÜNCELLEME (owner onayı, 2026-09-11) ──────────────────────────────────────────────
     //
     // Bugüne kadar bir KELİME düzeltmesi bile mağaza turu istiyordu: build, inceleme, yayılma, ve

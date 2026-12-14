@@ -4,6 +4,7 @@ import { AnalyticsSetup } from '@/components/analytics-setup'
 import { AppShell } from '@/components/app-nav'
 import { PwaSetup } from '@/components/pwa-setup'
 import { ReportButton } from '@/components/report-button'
+import { ScreenGuard } from '@/components/screen-guard'
 import { TurnstileDock } from '@/components/turnstile-dock'
 import { VersionWatch } from '@/components/version-watch'
 import { ThemeStyle } from '@/components/theme-style'
@@ -15,6 +16,7 @@ import { PaymentToaster } from './payment-toaster'
 import { WhatsAppDock } from './whatsapp-dock'
 import { getTenantContext } from '@/server/auth'
 import { getStudioName, getStudioTheme } from '@/server/theme'
+import { watermarkName } from '@/server/watermark-name'
 
 // The STAFF application shell — owner / reception / trainer only.
 //
@@ -34,7 +36,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   // The studio's chosen palette + type size (PF-12), injected once for the whole staff app — and the
   // name that goes in the masthead beside it. Both are the STUDIO's, not the platform's: the panel
   // wears its customer's identity, never its vendor's (PRODUCT-ROADMAP §9).
-  const [theme, studioName] = await Promise.all([getStudioTheme(ctx.studioId), getStudioName(ctx.studioId)])
+  const [theme, studioName, who] = await Promise.all([getStudioTheme(ctx.studioId), getStudioName(ctx.studioId), watermarkName(ctx)])
 
   // The KIOSK role gets NO shell — no sidebar, no nav, no way to reach a second screen. The wall
   // tablet is signed in once and shows exactly one thing (its own page renders full-screen). Drawing
@@ -65,6 +67,8 @@ export default async function StaffLayout({ children }: { children: ReactNode })
     <AppShell role={ctx.role} studioName={studioName}>
       <ThemeStyle theme={theme} />
       <Toaster />
+      {/* GİZLİLİK (owner, 2026-12-14) — filigran + PrintScreen/yazdırma karartma, her personel ekranında. */}
+      <ScreenGuard who={who} />
       {/* BU SEKME ESKİDİ Mİ? (owner, 2026-09-22) — gün içinde çıkan bir deploy, açık kalan sekmedeki
           Server Action'ları sunucuda bırakmaz: üye kaydı ve paket satışı "Kaydedilemedi" der, ve
           tekrar denemek asla çalışmaz. Çalışan revizyonun adı sayfaya gömülüyor; bileşen onu

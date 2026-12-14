@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider } from '@/lib/auth'
 import { trackError } from '@/lib/analytics'
 import { usePalette } from '@/theme'
+import { useNoScreenCapture } from '@/lib/no-screen-capture'
 
 // Hold the splash until the type is ready. A first paint in the system font followed by a reflow
 // into Poppins is the cheapest possible way to look unfinished, and it happens on every cold start.
@@ -36,6 +37,8 @@ export default function RootLayout() {
   // The stack header is themed to the app's own palette — a white system bar on top of a dark screen
   // was the "beyaz nav bar" reported everywhere (Bildirimler / İletişim / Program / Bilgi düzenle …).
   const p = usePalette()
+  // GİZLİLİK (owner, 2026-12-14): no screenshot / recording / app-switcher preview on ANY screen.
+  useNoScreenCapture()
   // Global crash sink — chains the RN global error handler so a fatal JS error is reported (a no-op
   // until @react-native-firebase Crashlytics is wired; see lib/analytics.ts) without swallowing the
   // default red-box/crash behaviour.

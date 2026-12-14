@@ -342,6 +342,12 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Data Controller; teslim: stüdyo adresi, alıcı Işıl Yılmaz. Bekleyen: Google'ın imzalı 3 nüshası kargoyla → Işıl imzalar →
   5 iş günü içinde Kurul bildirimi → 1 nüsha + bildirim no ELIG Gürkaynak'a 5 iş günü içinde. ⚠️ Ödeme profilinin şirket adına
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
+- **14 Aralık: Ekran görüntüsü engeli (owner: *"ekran fotosu almasın kimse … tüm ekranlar, web de client'ta da"*).**
+  Mobil `useNoScreenCapture` (`expo-screen-capture`, kök layout): Android FLAG_SECURE (görüntü/kayıt siyah), iOS 13+
+  görüntü/kayıt boş + uygulama değiştiricide bulanık. Native modül → **1.10.0 mağaza sürümü ŞART** (OTA taşımaz; 1.9.0'a
+  inmez). Web: tarayıcı ekran görüntüsünü ENGELLEYEMEZ → her personel ekranında soluk filigran (ad · tarih saat),
+  PrintScreen'de ekran 1,5 sn beyaz + pano silinir, yazdır/PDF boş sayfa (`components/screen-guard.tsx`). Kiosk hariç.
+  ⏳ owner: `eas build` (iki platform) + mağaza gönderimi.
 - **14 Aralık: Giriş turnikesi "ikinci denemede açılıyor" (owner) — ÖLÇÜLDÜ, yazılım değil.** Giriş tekrar okutma
   (`turnstile.reopened` in) / giriş oranı: 20 Eki–25 Kas %0–3 → 26 Kas %5 → 2 Ara %15 → 10 Ara %25 → 14 Ara 14/57 %25.
   Çıkış ~%0. 20 Kas–3 Ara turnike kodunda değişiklik yok; fw `turnike-v1.5`. Darbe sayacı 107 ≈ 57+35+14: kutu her
