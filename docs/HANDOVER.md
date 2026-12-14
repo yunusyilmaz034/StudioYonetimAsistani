@@ -342,6 +342,13 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Data Controller; teslim: stüdyo adresi, alıcı Işıl Yılmaz. Bekleyen: Google'ın imzalı 3 nüshası kargoyla → Işıl imzalar →
   5 iş günü içinde Kurul bildirimi → 1 nüsha + bildirim no ELIG Gürkaynak'a 5 iş günü içinde. ⚠️ Ödeme profilinin şirket adına
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
+- **14 Aralık: Giriş turnikesi "ikinci denemede açılıyor" (owner) — ÖLÇÜLDÜ, yazılım değil.** Giriş tekrar okutma
+  (`turnstile.reopened` in) / giriş oranı: 20 Eki–25 Kas %0–3 → 26 Kas %5 → 2 Ara %15 → 10 Ara %25 → 14 Ara 14/57 %25.
+  Çıkış ~%0. 20 Kas–3 Ara turnike kodunda değişiklik yok; fw `turnike-v1.5`. Darbe sayacı 107 ≈ 57+35+14: kutu her
+  okutmada röleyi tetikliyor → kol ilk darbede dönmüyor. Yavaş kötüleşme + tek kanal = Eylül/Ekim çıkış arızasının
+  aynısı, bu kez GİRİŞ kanalında (K1 rölesi kontağı / K1→turnike kartı giriş kablosu-klemensi / kartın girişi).
+  Owner'a verilen: kabloyu klemense yeniden soy-sık; ayırıcı deneme iki rölenin turnike tarafı kablolarını takas. Yedek
+  çare firmware `-D DARBE_MS_AYAR=500` (300 → 500 ms; USB ile yükleme, v1.6 ile birlikte). Ölçüm: aynı oran sorgusu.
 - **11 Aralık: Sağlık izni olmadan ölçüm yok ([[OR-142]]).** Panel: ölçüm/fotoğraf formu izne bakar; hayır → ret + uyarı,
   cevapsız → 30 Ocak 2027'ye kadar sarı uyarı (engellemez), sonra ret. Mobil: onay ekranında "Vermezsen: …" satırları,
   Ölçümlerim'de "İzni aç" düğmesi; hayır demiş 4 üyeye ekran bir kez daha çıkar. ⏳ OTA (owner), sonra: hayır'da kalanların
