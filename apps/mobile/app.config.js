@@ -132,6 +132,10 @@ module.exports = () => ({
         backgroundColor: studio.backgroundColor,
       },
       permissions: ['android.permission.CAMERA', 'android.permission.RECORD_AUDIO'],
+      // 1.10.0 (2026-12-14): `expo-screen-capture` brings READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE for its
+      // screenshot LISTENER, which we do not use (we only PREVENT). Google Play refused the upload over
+      // them (photo/video permission declaration, HTTP 403). Prevention (FLAG_SECURE) needs no permission.
+      blockedPermissions: ['android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.DETECT_SCREEN_CAPTURE'],
     },
     plugins: [
       'expo-router',
