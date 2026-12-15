@@ -33,6 +33,15 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 15 Aralık — Elif Işık: Reformer 8 Ders → Hibrit Aylık 2 Pilates + 1 Fitness (owner) — CANLI (veri)
+- `tools/migration/elif-isik-hibrit-2026-12-15.ts --apply`: eski satış/paket iptal, 11.12 5.000 nakit iptal + aynı saatle
+  KASASIZ yeniden (bugünkü kasa şişmesin), 15.12 1.500 havale kasasız. Hibrit 6.850 − 350 indirim (owner: 6.500 anlaşıldı)
+  = satış `sal_01M9XB5PRRFP9Y9B7ZE4C3H689` settled. 15.12–14.01: pilates 8 (15.12 20:00 dersi −1 düzeltme, 18.12 18:30
+  yeniden rezerve → kalan 6) + 4 fitness girişi.
+- Aynı gün: Gülşah Yılaz 3 Aylık linki (I0eZj2V) açılmadı, `Linkle tahsil et` ile MYk9bQp kuruldu, 18:36 ödendi, satış kapandı.
+  Eski link bizde hâlâ "ödeme bekliyor" — owner PayTR panelinden pasife alacak. Semiha Özaltın'ın RQT1bTm linki geç de olsa ödendi.
+- Video OTA (runtime 1.10.0) yayında: grup `e570d57d-42dd-4c8d-9fda-fa9adef8f091`.
+
 ### 14 Ekim günlüğü (owner: "günlüğe yaz")
 
 - **Canlıda (hepsi deploy edildi):** otomatik çıkış ders bitişine bağlı ([[OR-124]]) · geriye tarihli ödeme panoda kendi gününde ·
