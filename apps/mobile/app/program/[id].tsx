@@ -117,13 +117,14 @@ export default function ProgramDetail() {
                 // The card opens the guide only where one exists. A row that looks pressable and
                 // does nothing is worse than a row that does not look pressable.
                 onOpenGuide={guides[ex.exerciseId] ? () => setGuide(guides[ex.exerciseId]!) : undefined}
-                // The video prefers the exercise's own link and falls back to the library's — a
-                // trainer may override the clip for one programme without editing the library.
+                // The video prefers the LIBRARY's current clip (owner, 2026-12-15: the library's videos were
+                // replaced, and 7,130 of 7,150 programme snapshots were plain copies of the old library link —
+                // the 20 others older library links, no deliberate override). The snapshot is the fallback.
                 onPlay={() => {
-                  const url = ex.videoUrl ?? guides[ex.exerciseId]?.videoUrl ?? null
+                  const url = guides[ex.exerciseId]?.videoUrl ?? ex.videoUrl ?? null
                   if (url) setVideo({ url, title: ex.nameTr })
                 }}
-                hasVideo={Boolean(ex.videoUrl ?? guides[ex.exerciseId]?.videoUrl)}
+                hasVideo={Boolean(guides[ex.exerciseId]?.videoUrl ?? ex.videoUrl)}
                 onFeedback={() => setTarget({ programId: program.id, programVersion: program.currentVersion, dayOrder: day.order, exerciseId: ex.exerciseId, name: ex.nameTr })}
               />
             ))}

@@ -342,6 +342,13 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   Data Controller; teslim: stüdyo adresi, alıcı Işıl Yılmaz. Bekleyen: Google'ın imzalı 3 nüshası kargoyla → Işıl imzalar →
   5 iş günü içinde Kurul bildirimi → 1 nüsha + bildirim no ELIG Gürkaynak'a 5 iş günü içinde. ⚠️ Ödeme profilinin şirket adına
   olduğu henüz doğrulanmadı (owner bakacak). Vertex AI ek sorusunun cevabı hâlâ yok.
+- **15 Aralık: Egzersiz videoları değişti (owner: *"konuşma olmasın, sadece hareketi göstersin"*) — CANLI VERİ YAZILDI.**
+  51/52 hareketin linki `tools/migration/exercise-videos-2026-12-15.ts --apply` ile (olaylı, migration principal); 38'i
+  PureGym'in 11–26 sn demo klipleri, kalanı bulunan en kısa demolar; hepsi gömülebilir (oEmbed). Eski linkler yan
+  `.json`'da (geri alma = sütunları takas). Oynatıcı artık SESSİZ + DÖNGÜ (`youtubeEmbedUrl`: `mute=1&loop=1`, linkte
+  `start=`/`end=`/`t=` varsa o aralık). Program ekranı kütüphanenin güncel videosunu önce gösteriyor (7.130/7.150 snapshot
+  eski kütüphane linkinin kopyasıydı). ⚠ Klipler GÖZLE İZLENMEDİ (otomatik konuşma tespiti YouTube'da kapalı) — owner
+  izleyip kötüleri söyleyecek; tek tek değişir. ⏳ OTA iki runtime'a (1.9.0 + 1.10.0).
 - **14 Aralık: Ekran görüntüsü engeli (owner: *"ekran fotosu almasın kimse … tüm ekranlar, web de client'ta da"*).**
   Mobil `useNoScreenCapture` (`expo-screen-capture`, kök layout): Android FLAG_SECURE (görüntü/kayıt siyah), iOS 13+
   görüntü/kayıt boş + uygulama değiştiricide bulanık. Native modül → **1.10.0 mağaza sürümü ŞART** (OTA taşımaz; 1.9.0'a

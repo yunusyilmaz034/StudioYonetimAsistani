@@ -219,7 +219,7 @@ function ExerciseCard({
           {ex.note ? <p className="mt-1 text-xs text-muted-foreground">{ex.note}</p> : null}
         </div>
         {/* Plays in a popup over the programme (owner, 2026-08-01). A new tab lost her place. */}
-        {ex.videoUrl ? (
+        {(guide?.videoUrl ?? ex.videoUrl) ? (
           <button
             type="button"
             onClick={() => setVideoOpen(true)}
@@ -242,8 +242,8 @@ function ExerciseCard({
 
       {guide && guideOpen ? <ExerciseGuideDialog exercise={guide} onClose={() => setGuideOpen(false)} /> : null}
 
-      {videoOpen && ex.videoUrl ? (
-        <VideoDialog url={ex.videoUrl} title={ex.nameTr} onClose={() => setVideoOpen(false)} />
+      {videoOpen && (guide?.videoUrl ?? ex.videoUrl) ? (
+        <VideoDialog url={(guide?.videoUrl ?? ex.videoUrl)!} title={ex.nameTr} onClose={() => setVideoOpen(false)} />
       ) : null}
 
       {feedbackOpen ? (

@@ -201,7 +201,18 @@ export function youtubeEmbedUrl(url: string | null | undefined): string | null {
   if (!m?.[1]) return null
   // `playsinline` matters on iOS: without it the player hijacks the screen into fullscreen, which is
   // the very jump out of context this change exists to remove.
-  return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&autoplay=1`
+  // SESSİZ + DÖNGÜ (owner, 2026-12-15: *"konuşma olmasın, sadece hareketi göstersin"*). `mute=1` silences any
+  // voice-over; `loop=1&playlist=<id>` is YouTube's only way to loop one video. `start`/`end` (seconds) cut a
+  // long clip down to the movement — read from the pasted link (`t=`, `start=`, `end=`), so the clip window
+  // lives in the same field as the link: no schema change, and a plain link still works.
+  const sec = (k: string): number | null => {
+    const v = new RegExp(`[?&#]${k}=(\\d+)s?(?:&|$)`).exec(trimmed)?.[1]
+    return v ? Number(v) : null
+  }
+  const start = sec('start') ?? sec('t')
+  const end = sec('end')
+  const win = `${start !== null ? `&start=${start}` : ''}${end !== null && (start === null || end > start) ? `&end=${end}` : ''}`
+  return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&autoplay=1&mute=1&loop=1&playlist=${m[1]}&modestbranding=1${win}`
 }
 
 /**

@@ -1,0 +1,418 @@
+[
+ {
+  "id": "exr_01KXN5JBWFPFTPP1TH6JKQP9F0",
+  "name": "Deadlift",
+  "old": "https://www.youtube.com/watch?v=hbF3IBPEDZs",
+  "new": "https://www.youtube.com/watch?v=0GCPn0VvXLc",
+  "channel": "PureGym",
+  "sec": 41
+ },
+ {
+  "id": "exr_01KXN5JC58D1N5DSPNTD169ZK4",
+  "name": "Good Morning",
+  "old": "https://www.youtube.com/watch?v=nWyx81AfTos",
+  "new": "https://www.youtube.com/watch?v=nWyx81AfTos",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5JBD7MCZX56V624S1AHNK",
+  "name": "Leg Curl (Yatarak)",
+  "old": "https://www.youtube.com/watch?v=ykKkuaeMhTk",
+  "new": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5JC1D91G22KVK91GD2X8A",
+  "name": "Romanian Deadlift (RDL)",
+  "old": "https://www.youtube.com/watch?v=Zz-85L5J2RE",
+  "new": "https://www.youtube.com/watch?v=zU-f6DMCdAI",
+  "channel": "PureGym",
+  "sec": 22
+ },
+ {
+  "id": "exr_01KXN5JBRYTRDN1W4KFEG0XXAX",
+  "name": "Seated Leg Curl",
+  "old": "https://www.youtube.com/watch?v=t9sTSr-JYSs",
+  "new": "https://www.youtube.com/watch?v=hhzTWndsgTc",
+  "channel": "Life Fitness / Hammer Strength",
+  "sec": 25
+ },
+ {
+  "id": "exr_01KXN5JB0XWG2NXGFXT5FT13V2",
+  "name": "Bulgarian Split Squat",
+  "old": "https://www.youtube.com/watch?v=VPhhE6bBzZE",
+  "new": "https://www.youtube.com/watch?v=TEXl2b3__S4",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5JAXBZWDAF74ERHPFCGKJ",
+  "name": "Goblet Squat",
+  "old": "https://www.youtube.com/watch?v=doEjvIjY0Gc",
+  "new": "https://www.youtube.com/watch?v=zBV3ceGyAxw",
+  "channel": "PureGym",
+  "sec": 22
+ },
+ {
+  "id": "exr_01KXN5JAFGFQHRXEXNRT2EFYVS",
+  "name": "Hack Squat",
+  "old": "https://www.youtube.com/watch?v=-6KOCaoPA08",
+  "new": "https://www.youtube.com/watch?v=scs5XcsZuc8",
+  "channel": "PureGym",
+  "sec": 25
+ },
+ {
+  "id": "exr_01KXN5JAB46TG8N2HFF1AN6K2F",
+  "name": "Leg Extension",
+  "old": "https://www.youtube.com/watch?v=-Ms11gRaCy0",
+  "new": "https://www.youtube.com/watch?v=4ZDm5EbiFI8",
+  "channel": "PureGym",
+  "sec": 14
+ },
+ {
+  "id": "exr_01KXN5JA5DG623KYZZ47AZQV1K",
+  "name": "Leg Press",
+  "old": "https://www.youtube.com/watch?v=LTrVoFr5Sb0",
+  "new": "https://www.youtube.com/watch?v=q4W4_VJbKW0",
+  "channel": "PureGym",
+  "sec": 11
+ },
+ {
+  "id": "exr_01KXN5JAKPMBY1FTKQ2WS1XB4Z",
+  "name": "Smith Machine Squat",
+  "old": "https://www.youtube.com/watch?v=RBCPr1PqMYY",
+  "new": "https://www.youtube.com/watch?v=zZj-ibOLJHs",
+  "channel": "PureGym",
+  "sec": 12
+ },
+ {
+  "id": "exr_01KXN5JB863DFFRAS0JJ1F792Z",
+  "name": "Step Up",
+  "old": "https://www.youtube.com/watch?v=aKj-6hgiViA",
+  "new": "https://www.youtube.com/watch?v=DxUNi119Qzs",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5JAQKJMMC13J1XSKVJRH5",
+  "name": "Sumo Squat",
+  "old": "https://www.youtube.com/watch?v=DWjT_JviX90",
+  "new": "https://www.youtube.com/watch?v=qiQAsB0x-7k",
+  "channel": "PureGym",
+  "sec": 26
+ },
+ {
+  "id": "exr_01KXN5JB4JHVN95R0XPMZ24D14",
+  "name": "Yürüyen Lunge",
+  "old": "https://www.youtube.com/watch?v=haWZrtxQjBI",
+  "new": "https://www.youtube.com/watch?v=mAgbXQdd4LM",
+  "channel": "PureGym",
+  "sec": 15
+ },
+ {
+  "id": "exr_01KXN5JCFQR0SQBSMD5P2P89X0",
+  "name": "Calf Raise (Baldır)",
+  "old": "https://www.youtube.com/watch?v=xDE0c_0n-jg",
+  "new": "https://www.youtube.com/watch?v=dhRz1Ns60Zg",
+  "channel": "PureGym",
+  "sec": 14
+ },
+ {
+  "id": "r0xBXEpn8vgXiCTWEXC5",
+  "name": "Bird Dog",
+  "old": null,
+  "new": "https://www.youtube.com/watch?v=k2azbhhuKuM",
+  "channel": "National Training Center - Clermont, FL",
+  "sec": 33
+ },
+ {
+  "id": "exr_01KXN5JCKBDGDCQCDVQB6XWFYY",
+  "name": "Hyperextension",
+  "old": "https://www.youtube.com/watch?v=V7HN6K9D3xY",
+  "new": "https://www.youtube.com/watch?v=XVTzYugUsJ4",
+  "channel": "Sunny Health & Fitness",
+  "sec": 30
+ },
+ {
+  "id": "exr_01KXN5JCC9Q47HG1XZ79MAP3PX",
+  "name": "Abductor (Dış Kalça)",
+  "old": "https://www.youtube.com/watch?v=b9zDd7EgYgk",
+  "new": "https://www.youtube.com/watch?v=G_8LItOiZ0Q",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5JA1FMQ1AM46PKK778RFV",
+  "name": "Cable Abduction (Ayakta)",
+  "old": "https://www.youtube.com/watch?v=bGlm-qTnfTI",
+  "new": "https://www.youtube.com/watch?v=vSqhrbzZb7A",
+  "channel": "Glute Lab",
+  "sec": 14
+ },
+ {
+  "id": "exr_01KXVJ52K1XJNMCBBV2ST7ZBG0",
+  "name": "Cable Crossover",
+  "old": "https://www.youtube.com/watch?v=hxveCzwK3p4",
+  "new": "https://www.youtube.com/watch?v=QcTcWpkn_bw",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J78EFWY0C4JQ2YQRR8DW",
+  "name": "Chest Press (Düz)",
+  "old": "https://www.youtube.com/watch?v=NHDb8seHMUE",
+  "new": "https://www.youtube.com/watch?v=CIykDiF4sfg",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J727ZCBW1DTH3VAW0PW6",
+  "name": "Incline Chest Press",
+  "old": "https://www.youtube.com/watch?v=LiDArz1R2NU",
+  "new": "https://www.youtube.com/watch?v=TrTSvn5-MTk",
+  "channel": "Renaissance Periodization",
+  "sec": 13
+ },
+ {
+  "id": "exr_01KXN5J7CWXEM6QZ069Y3EZRJ7",
+  "name": "Pec Fly (Peck Deck)",
+  "old": "https://www.youtube.com/watch?v=OdEwN1Ma3OQ",
+  "new": "https://www.youtube.com/watch?v=eGjt4lk6g34",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5JC8JQ776QAAWDTXVK9PR",
+  "name": "Adductor (İç Bacak)",
+  "old": "https://www.youtube.com/watch?v=b9zDd7EgYgk",
+  "new": "https://www.youtube.com/watch?v=CjAVezAggkI",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J9DRHSSF1PBK726GY8WN",
+  "name": "Cable Glute Kickback",
+  "old": "https://www.youtube.com/watch?v=8Ir5yQ-T4po",
+  "new": "https://www.youtube.com/watch?v=SqO-VUEak2M",
+  "channel": "PureGym",
+  "sec": 5
+ },
+ {
+  "id": "exr_01KXN5J9Y6D96A8PAWJVKWXR2X",
+  "name": "Cable Pull Through",
+  "old": "https://www.youtube.com/watch?v=yXopOhzEoeo",
+  "new": "https://www.youtube.com/watch?v=pv8e6OSyETE",
+  "channel": "Renaissance Periodization",
+  "sec": 11
+ },
+ {
+  "id": "exr_01KXN5J9SZWN8AMQHCFXMAWYCG",
+  "name": "Frog Pump",
+  "old": "https://www.youtube.com/watch?v=rgljhH1X4vc",
+  "new": "https://www.youtube.com/watch?v=wklI-e2WpFQ",
+  "channel": "Onnit Academy",
+  "sec": 17
+ },
+ {
+  "id": "exr_01KXN5J9PHW2YBQ2H78VX1CVGK",
+  "name": "Glute Bridge (Kalça Köprüsü)",
+  "old": "https://www.youtube.com/watch?v=0od5lwWMGV8",
+  "new": "https://www.youtube.com/watch?v=cruqsnAyU6A",
+  "channel": "PureGym",
+  "sec": 23
+ },
+ {
+  "id": "exr_01KXN5J99ZXKTHSMPJMRCT3MHJ",
+  "name": "Hip Thrust",
+  "old": "https://www.youtube.com/watch?v=I_neK5C5WA0",
+  "new": "https://www.youtube.com/watch?v=aweBS7K71l8",
+  "channel": "PureGym",
+  "sec": 17
+ },
+ {
+  "id": "exr_01KXN5J9HNK5RZ7Q8QBT8KNDWM",
+  "name": "Reverse Hack Squat",
+  "old": "https://www.youtube.com/watch?v=YobwFd06p2k",
+  "new": "https://www.youtube.com/watch?v=eVexZxVN6kc",
+  "channel": "Funsized",
+  "sec": 28
+ },
+ {
+  "id": "exr_01KXN5JD42TVDBSKB74CHW31Y7",
+  "name": "Cable Woodchopper",
+  "old": "https://www.youtube.com/watch?v=he4IhLc1d5k",
+  "new": "https://www.youtube.com/watch?v=iWxTGXIViro",
+  "channel": "Ekspert Sports Performance",
+  "sec": 12
+ },
+ {
+  "id": "exr_01KXN5JD15SS2FFQ7SBHTCYT3G",
+  "name": "Russian Twist",
+  "old": "https://www.youtube.com/watch?v=IJDOoVyVjhc",
+  "new": "https://www.youtube.com/watch?v=99T1EfpMwPA",
+  "channel": "PureGym",
+  "sec": 20
+ },
+ {
+  "id": "exr_01KXN5JCTVCSPVY69HG5RTB7W0",
+  "name": "Cable Crunch",
+  "old": "https://www.youtube.com/watch?v=aBd6T01PBqw",
+  "new": "https://www.youtube.com/watch?v=ToJeyhydUxU",
+  "channel": "Testosterone Nation",
+  "sec": 26
+ },
+ {
+  "id": "exr_01KXN5JCQ9ZBG945K4ZW48EDGK",
+  "name": "Crunch",
+  "old": "https://www.youtube.com/watch?v=tUkZrBn-Ddk",
+  "new": "https://www.youtube.com/watch?v=NnVhqMQRvmM",
+  "channel": "PureGym",
+  "sec": 21
+ },
+ {
+  "id": "bnon8lm1LQr86wAUdB6t",
+  "name": "Dead Bug",
+  "old": null,
+  "new": "https://www.youtube.com/watch?v=9RK9UUgKIQE",
+  "channel": "PureGym",
+  "sec": 11
+ },
+ {
+  "id": "exr_01KXN5JCY3E6PRQQ22ZZ6PM5DE",
+  "name": "Leg Raise (Bacak Kaldırma)",
+  "old": "https://www.youtube.com/watch?v=sY2ZgV2Sj_s",
+  "new": "https://www.youtube.com/watch?v=qvi8aM02_GY",
+  "channel": "Health",
+  "sec": 27
+ },
+ {
+  "id": "exr_01KXN5JD74B0T07W6ETDT63JC2",
+  "name": "Plank",
+  "old": "https://www.youtube.com/watch?v=VhMB7EFkJMc",
+  "new": "https://www.youtube.com/watch?v=q4rDeHYMcIg",
+  "channel": "PureGym",
+  "sec": 12
+ },
+ {
+  "id": "exr_01KXN5J8MJAZAF7V3NJHES9AMR",
+  "name": "Dumbbell Biceps Curl",
+  "old": "https://www.youtube.com/watch?v=ImRGmmJiA24",
+  "new": "https://www.youtube.com/watch?v=MtXdEcW3Eog",
+  "channel": "PureGym",
+  "sec": 29
+ },
+ {
+  "id": "exr_01KXN5J8RN09X3CQPF16WA8695",
+  "name": "Hammer Curl",
+  "old": "https://www.youtube.com/watch?v=gOj7RHKyRfg",
+  "new": "https://www.youtube.com/watch?v=B4RznoFvTl4",
+  "channel": "PureGym",
+  "sec": 20
+ },
+ {
+  "id": "6qM8iSIL68b6HfceGF1Q",
+  "name": "Pushdown",
+  "old": null,
+  "new": "https://www.youtube.com/watch?v=LXkCrxn3caQ",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "XDt1crE20XNPPG477rBV",
+  "name": "Rope Pushdown",
+  "old": null,
+  "new": "https://www.youtube.com/watch?v=-xa-6cQaZKY",
+  "channel": "Renaissance Periodization",
+  "sec": 12
+ },
+ {
+  "id": "exr_01KXN5J87S90X5N52VF9Z9WZT8",
+  "name": "Triceps Pushdown (Halat)",
+  "old": "https://www.youtube.com/watch?v=YrJI0Q3qpkU",
+  "new": "https://www.youtube.com/watch?v=-xa-6cQaZKY",
+  "channel": "Renaissance Periodization",
+  "sec": 12
+ },
+ {
+  "id": "exr_01KXN5J83RK52KAW50S5CF92T4",
+  "name": "Triceps Pushdown (V-Bar)",
+  "old": "https://www.youtube.com/watch?v=Up8QOILH_Ms",
+  "new": "https://www.youtube.com/watch?v=LXkCrxn3caQ",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J7Y00DH8N5D11EQ8WRV9",
+  "name": "Face Pull",
+  "old": "https://www.youtube.com/watch?v=bfCAUl1gWmE",
+  "new": "https://www.youtube.com/watch?v=0Po47vvj9g4",
+  "channel": "PureGym",
+  "sec": 15
+ },
+ {
+  "id": "exr_01KXN5J7TGGC2WE0GDGWYWTTMP",
+  "name": "Front Raise",
+  "old": "https://www.youtube.com/watch?v=CH9JzDStL3U",
+  "new": "https://www.youtube.com/watch?v=zkP0MsTcIVU",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J7N4PRJH5W00747AHMS2",
+  "name": "Lateral Raise",
+  "old": "https://www.youtube.com/watch?v=N7z24ERl3Cg",
+  "new": "https://www.youtube.com/watch?v=z-kOn7flIZg",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J7HJSCNZGMQGRXH7M9MP",
+  "name": "Shoulder Press",
+  "old": "https://www.youtube.com/watch?v=Ybadtxf61Sk",
+  "new": "https://www.youtube.com/watch?v=GcY6TZxfS0k",
+  "channel": "PureGym",
+  "sec": 11
+ },
+ {
+  "id": "J27SXtreQyVhrDlFs4mB",
+  "name": "Cable Row",
+  "old": null,
+  "new": "https://www.youtube.com/watch?v=lJoozxC0Rns",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J8WKQJK9QY8G8NWH5QZN",
+  "name": "Lat Pulldown",
+  "old": "https://www.youtube.com/watch?v=xJad-PjfyBE",
+  "new": "https://www.youtube.com/watch?v=JGeRYIZdojU",
+  "channel": "PureGym",
+  "sec": 14
+ },
+ {
+  "id": "exr_01KXN5J920GCP65RYYHSTP2TXZ",
+  "name": "Seated Cable Row",
+  "old": "https://www.youtube.com/watch?v=HpgTMXSo-WQ",
+  "new": "https://www.youtube.com/watch?v=lJoozxC0Rns",
+  "channel": "PureGym",
+  "sec": 16
+ },
+ {
+  "id": "exr_01KXN5J95SS1KMZD639QQQM8AH",
+  "name": "Single Arm Row",
+  "old": "https://www.youtube.com/watch?v=QelgBRgIsjY",
+  "new": "https://www.youtube.com/watch?v=1jN6qeXdvWA",
+  "channel": "Robur Exercise Library",
+  "sec": 37
+ },
+ {
+  "id": "exr_01KXVJ55S7H38D1JP2W5BAWF2P",
+  "name": "Straight-Arm Pulldown",
+  "old": "https://www.youtube.com/watch?v=q3UbvOJu1JI",
+  "new": "https://www.youtube.com/watch?v=ey9Fv3FGrRg",
+  "channel": "PureGym",
+  "sec": 11
+ }
+]
