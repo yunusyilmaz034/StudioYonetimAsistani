@@ -135,7 +135,10 @@ module.exports = () => ({
       // 1.10.0 (2026-12-14): `expo-screen-capture` brings READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE for its
       // screenshot LISTENER, which we do not use (we only PREVENT). Google Play refused the upload over
       // them (photo/video permission declaration, HTTP 403). Prevention (FLAG_SECURE) needs no permission.
-      blockedPermissions: ['android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.DETECT_SCREEN_CAPTURE'],
+      // DETECT_SCREEN_CAPTURE must NOT be blocked (2026-12-16 outage): expo-screen-capture's native OnCreate
+      // registers an Android 14+ ScreenCaptureCallback on every start, which throws without it — vc 22 left
+      // Android 14+ members on the splash. It is a normal install-time permission; Play asks no declaration.
+      blockedPermissions: ['android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_EXTERNAL_STORAGE'],
     },
     plugins: [
       'expo-router',
