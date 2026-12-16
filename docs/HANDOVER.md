@@ -33,6 +33,15 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 16 Aralık 22:35 — HEPSİ DEPLOY EDİLDİ (owner: "deploy et herşeyi")
+- Panel push 0b415c45 → yeni Cloud Run revizyonu %100. Canlı denendi: `/agent/retro/llms.txt` paketler + saatler ✓;
+  MCP `tools/list` 4 araç ✓, `class_schedule` yarınki Reformer dersleri + `spotsLeft` ✓; `/uyelik?s=retro` JSON-LD
+  ExerciseGym ✓; `/portal/kisisel-verilerim` girişe yönlendiriyor ✓.
+- Site `~/pilates-site` 1741294 hosting'de: `/llms.txt` + `audience: female` ✓.
+- OTA runtime 1.10.0: grup `3af7c45e-e8ab-4a45-bf95-56486714ec18` (KVKK metni + ekran koruması tembel yükleme).
+  1.9.0'a (iOS'un tamamı) video oynatıcı OTA'sı GİTMEDİ — iOS 1.10.0 onayı bekleniyor (owner'a önerildi).
+- Işıl paneli bir kez yenilesin.
+
 ### 16 Aralık 20:10 — KESİNTİ: Android 14+ üyelerde uygulama açılış ekranında kaldı → vc 23 Play'e gönderildi (21:40)
 - Sebep: 1.10.0 (vc 22) `blockedPermissions` içinde `DETECT_SCREEN_CAPTURE`'ı da engelledi; expo-screen-capture
   native OnCreate'te Android 14+ `registerScreenCaptureCallback` çağırıyor → izinsiz açılamıyor. vc 22 16.12'de
@@ -46,7 +55,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - App Store Connect'te 1.10.0 sürümü açıldı, build 20 bağlandı, TR + EN "What's New" yazıldı (eski 1.9.0 metni silindi).
   Apple: 48 saate kadar. Android 1.10.0 üretimde %100 (`pnpm android:tracks`, 16.12).
 
-### 16 Aralık — KVKK onayı portala geldi + kalori takibi sağlık iznine bağlandı ([[OR-144]]) — commit'li, GECE deploy
+### 16 Aralık — KVKK onayı portala geldi + kalori takibi sağlık iznine bağlandı ([[OR-144]]) — DEPLOY EDİLDİ 16.12 22:35
 - Portal: `needsAnswer` ise her sayfanın üstünde onay ekranı (`portal/(member)/consent-gate.tsx`, mobil metinle aynı);
   Profil › Kişisel verilerim → `/portal/kisisel-verilerim` (izni sonradan aç/kapat). Mobil metne "kalori takibi kullanılamaz"
   eklendi — OTA ile (yalnız 1.10.0) gider, henüz gönderilmedi.
@@ -57,11 +66,11 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - Bekleyen: paketli cevapsız 109 üyeye tek uygulama bildirimi — owner "gönder" diyecek. Metin önerisi: *"Kişisel verilerinle
   ilgili tercihlerini güncellemen gerekiyor. Uygulamayı açman yeterli, 30 saniye sürer 🌸"*.
 
-### 16 Aralık — FAZ AG-1 + AG-2: asistanlar bizi okuyabiliyor ([[OR-143]], Doc 37) — commit'li, GECE deploy
+### 16 Aralık — FAZ AG-1 + AG-2: asistanlar bizi okuyabiliyor ([[OR-143]], Doc 37) — DEPLOY EDİLDİ 16.12 22:35
 - Panel: `/agent/retro/llms.txt` (canlı fiyatlı düz metin) + `/agent/retro/mcp` (MCP, yalnız okuma: `studio_info`,
   `list_packages`, `class_schedule` boş yerle, `membership_link`) + `/uyelik`'te JSON-LD + online satışta `acquisition`
   (nereden geldi). Veri: `settings/agentChannel` YAZILDI (`tools/migration/agent-channel-retro-2026-12-16.ts`).
-- Site `~/pilates-site` 1741294: `/llms.txt` + JSON-LD'ye `audience: female` — commit'li, **hosting deploy edilmedi**.
+- Site `~/pilates-site` 1741294: `/llms.txt` + JSON-LD'ye `audience: female` — commit'li, hosting'e deploy edildi 16.12.
 - Deploy sonrası dene: `curl https://panel.pilatesfitnessbyisil.com/agent/retro/llms.txt` → paketler 9.500/14.000/22.000;
   MCP: `POST …/agent/retro/mcp` `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"class_schedule","arguments":{"days":2}}}`
   → yarınki Reformer dersleri + `spotsLeft`. Claude'da "bağlayıcı ekle" ile URL verilip "yarın boş reformer var mı" sorulur.
@@ -99,7 +108,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   birebir (101 = 79 + 20 + 2). Owner deneyip yazacak.
 - **Yerelde, push edilmedi:** yalnızca günlük commit'leri (kod değil).
 
-### 16 Kasım — Mesaj Hattı ikiye ayrıldı: "WP Hattı" (yeşil) + "Instagram Hattı" (pembe) (owner) — commit'li, GECE deploy
+### 16 Kasım — Mesaj Hattı ikiye ayrıldı: "WP Hattı" (yeşil) + "Instagram Hattı" (pembe) (owner) — DEPLOY EDİLDİ 16.12 22:35
 - `whatsapp-dock.tsx`: tek yoklama, iki düğme (CANLI 16.11 build-001 yan yana; sonra owner: Instagram ÜSTTE, alt alta — commit'li, gece); açılan pencere yalnız o kanalın sohbetlerini gösterir, başlık/
   balon/gönder rengi kanalın rengi. Devir uyarısı dock kapalıysa sohbetin kanalını açar; açıksa kanal değiştirmez.
 - Denenecek: IG'den mesaj → yalnız pembe hatta görünür, yeşilde görünmez; sayaç rozeti kendi hattında.
@@ -159,7 +168,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
   durmaz ("Bağlanıyor"). Yükleme USB ile: kutu Mac'e bağlanır → `cd apps/turnstile && pio run -t upload`
   (PlatformIO bu makinede kurulu değil; geçici venv ile derlendi). Yükleme sonrası panelde fw `turnike-v1.6` görünmeli.
 
-### 12 Kasım — Tartı PDF'i yeniden okunuyor, AI'sız ([[OR-134]]) — commit'li, GECE deploy
+### 12 Kasım — Tartı PDF'i yeniden okunuyor, AI'sız ([[OR-134]]) — DEPLOY EDİLDİ 16.12 22:35
 
 - Ölçüm Ekle → "Tartı çıktısından oku" geri açıldı. Okuma kendi sunucumuzda (`server/measurement-pdf.ts`, `unpdf`,
   `serverExternalPackages`); Anthropic çağrısı ve `server/ai/measurement-pdf.ts` silindi.
@@ -242,7 +251,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - Deneme: sabah turnike açıldıktan sonra panoda "Açık · açılış HH:MM" (cihazın ilk sinyaline ±1 dk). Akşam turnike kapandıktan 5–6 dk sonra, sayfa yenilenmeden "Kapalı · 09:59 – 21:03". Ertesi sabah turnike açılmadan önce "Kapalı · bugün açılmadı" (dünün saati görünmemeli).
 - SIRADA: üye uygulaması ana sayfasında aynı bilgi (mobil sürüm + mağaza). Uygulamada eşik 10 dk önerildi.
 
-### 1 Aralık — Eğitmen değişimi + "Resepsiyon Special" şifresi ([[OR-137]]) (owner) — commit'li, GECE deploy
+### 1 Aralık — Eğitmen değişimi + "Resepsiyon Special" şifresi ([[OR-137]]) (owner) — DEPLOY EDİLDİ 16.12 22:35
 - **Buse Hoca ayrıldı:** owner panelden "Pasife al" yaptı; doğrulandı — Auth `disabled`, staff `active:false`. Gelecek
   dersi/açık vardiyası yoktu. Kişiye özel betik YAZILMADI (owner: "generic yapmalısın") — Personel ekranı bu işi yapıyor.
 - **Badenur Hoca:** hesabı owner/Işıl açacak (Personel → Ekle → Davet linki). **Resepsiyon hesabı personel EKLEYEMEZ**
@@ -321,7 +330,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - **Kural (owner "alacak olmayacak"):** masada paket satışı ve "Tahsilat Al", borçtan fazla tutarı `payment_exceeds_due` ile
   REDDEDER (subscription.ts + finance.ts collectAction). Commit'li; deploy owner'a soruldu.
 
-### 18 Kasım — Kasa'da "N eşleşmeyen ödeme" kutusu (owner) — commit'li, GECE deploy
+### 18 Kasım — Kasa'da "N eşleşmeyen ödeme" kutusu (owner) — DEPLOY EDİLDİ 16.12 22:35
 - Genel PayTR linkiyle (plink_01M7HRE55WV94RYCK969G2PASV, 9.500 ₺) ödeyen Hande Yıldız + Hanife Türkben Başıbüyük (17.11
   ~21:27) üye değil → `paytrCollections` unreconciled. Bu beklenen akış; ama `/finance/collections`'a HİÇBİR menü
   gitmiyordu (owner "göremiyorum"). Kasa sayfasına sayı + tutar + "Eşleştir →" kutusu (`server/unmatched-collections.ts`).
