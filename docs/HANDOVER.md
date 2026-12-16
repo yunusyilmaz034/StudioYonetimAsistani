@@ -33,6 +33,15 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 16 Aralık 20:10 — KESİNTİ: Android 14+ üyelerde uygulama açılış ekranında kaldı → vc 23 Play'e gönderildi (21:40)
+- Sebep: 1.10.0 (vc 22) `blockedPermissions` içinde `DETECT_SCREEN_CAPTURE`'ı da engelledi; expo-screen-capture
+  native OnCreate'te Android 14+ `registerScreenCaptureCallback` çağırıyor → izinsiz açılamıyor. vc 22 16.12'de
+  otomatik güncellemeyle yayılınca "genel" oldu. iOS + Android ≤13 etkilenmedi; sunucu sağlamdı.
+- Düzeltme b1084a0d: izin artık engellenmiyor (normal izin, Play beyanı istemez); modül JS'te tembel + try ile
+  yükleniyor. vc 23 (1.10.0, aynı runtime → OTA'lar geçerli) üretime %100 gönderildi, Google incelemesinde.
+- ⏳ Onay gelince doğrula: etkilenen bir Android 14+ telefonda aç. Üyeye "Play Store'dan güncelle" yeter.
+- Ders: native izin/kütüphane değişikliği Android 14+ gerçek cihazda açılmadan üretime gitmez.
+
 ### 16 Aralık — iOS 1.10.0 (build 20) App Review'a GÖNDERİLDİ (11:55, "Waiting for Review")
 - App Store Connect'te 1.10.0 sürümü açıldı, build 20 bağlandı, TR + EN "What's New" yazıldı (eski 1.9.0 metni silindi).
   Apple: 48 saate kadar. Android 1.10.0 üretimde %100 (`pnpm android:tracks`, 16.12).
