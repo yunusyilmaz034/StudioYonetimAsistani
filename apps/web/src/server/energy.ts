@@ -4,6 +4,7 @@ import {
   DEFAULT_STUDIO_CONFIG,
   ENERGY_LIMITS,
   FirestoreEnergyRepository,
+  FirestoreMemberRepository,
   FirestoreTrainingRepository,
   TrainingWorkoutSource,
   addLocalDays,
@@ -205,6 +206,14 @@ type Out = ApiResult<EnergyState> | EnergyPhotoResult | EnergyMealReadResult
 
 // The app shows `message` as it stands: the sentence is written once, here on the server, beside the
 // rule it explains — so a new refusal never needs an app release to be said properly.
+// What a member who said no may still do: leave, delete, and change preferences.
+const ENERGY_ALWAYS_ALLOWED: ReadonlySet<string> = new Set(['stop', 'remove_cardio', 'meal_remove', 'meal_prefs'])
+
+async function memberDeclinedHealthConsent(ctx: TenantContext, memberId: MemberId): Promise<boolean> {
+  const member = await new FirestoreMemberRepository(adminDb()).findById(ctx, memberId)
+  return member?.consent?.health.granted === false
+}
+
 const refuse = (error: DomainError) => ({ ok: false as const, error: { code: error.code, message: domainErrorMessage(error) } })
 const PHOTO_MESSAGE = {
   energy_photo_unreadable: 'Fotoğraftan süreyi ya da kaloriyi okuyamadık. Ekranın tamamı görünecek şekilde yeniden çek ya da elle gir.',
@@ -225,6 +234,20 @@ export async function energyAction(ctx: TenantContext, memberId: MemberId, input
   const d = deps()
   const mid = memberId as string
   const fresh = async (): Promise<ApiResult<EnergyState>> => ({ ok: true, value: await energyState(ctx, memberId) })
+
+  // SAĞLIK İZNİNE BAĞLI (owner, 2026-12-16: "kalori takibini de izne bağla"). Kilo, boy, yağ oranı, öğün ve
+  // kardiyo kayıtları sağlık verisidir. Uygulamada sağlık iznine açıkça HAYIR diyen üye yeni veri giremez;
+  // durdurmak, silmek ve tercih değiştirmek her zaman serbest (verisinden çıkış yolu kapanmaz). Cevap vermemiş
+  // üye bloklanmaz: kalori takibi başlarken kendi açık rızasını ayrıca alıyor (`energy_consent_required`).
+  if (!ENERGY_ALWAYS_ALLOWED.has(p.action) && (await memberDeclinedHealthConsent(ctx, memberId))) {
+    return {
+      ok: false,
+      error: {
+        code: 'health_consent_declined',
+        message: 'Kalori takibi için sağlık verisi iznin gerekli. İzni Profil > Kişisel verilerim bölümünden açabilirsin.',
+      },
+    }
+  }
 
   switch (p.action) {
     case 'start': {

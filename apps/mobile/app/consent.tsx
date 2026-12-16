@@ -88,7 +88,7 @@ export default function Consent() {
             <Txt role="h3">İzinlerin (isteğe bağlı)</Txt>
             <Box checked={health} onPress={() => setHealth((v) => !v)}>
               <Txt role="caption" tone="secondary">Sağlık bilgilerimin (vücut ölçümleri, beyan ettiğim rahatsızlıklar) antrenmanımın güvenli ve bana uygun yürütülmesi için işlenmesine açık rıza veriyorum.</Txt>
-              <Txt role="caption" tone="muted">Vermezsen: vücut ölçümün alınamaz, gelişim fotoğrafın çekilemez, sana özel antrenman programı hazırlanamaz.</Txt>
+              <Txt role="caption" tone="muted">Vermezsen: vücut ölçümün alınamaz, gelişim fotoğrafın çekilemez, kalori takibi kullanılamaz, sana özel antrenman programı hazırlanamaz.</Txt>
               <Pressable onPress={link(data.required.health.url)} hitSlop={8}>
                 <Text style={[t.caption, { color: p.primary }]}>Açık rıza metnini oku</Text>
               </Pressable>

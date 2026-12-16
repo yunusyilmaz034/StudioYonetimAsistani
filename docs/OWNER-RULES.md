@@ -2723,3 +2723,18 @@ Owner Doc 37 planını istedi, sonra *"tamam AG-1 ve AG-2'ye başla, evet member
   yalnız adıyla. Kanal stüdyo başına açılır (`settings/agentChannel.enabled`), başka stüdyo kendiliğinden yayınlanmaz.
 - AG-4'te (asistanla rezervasyon/iptal) olay zarfının `source` değerine **`member_agent`** eklenecek — owner onaylı şema
   kararı; "asistandan kaç rezervasyon geldi" ölçülebilsin diye. AG-4 başlamadan eklenmez.
+
+**OR-144 · İzin vermeyenler 30 Ocak'a kadar not edilir; sonra SAĞLIK verileri silinebilir — üyelik kaydı değil.** (2026-12-16)
+
+Owner: *"sağlık ve kampanya izni vermeyenleri not et, 30 Ocak'a kadar izin vermezlerse silebiliriz onların bilgilerini"* ve
+*"kampanya ile bilgilendirme ayrı şeyler"*.
+- Liste repoya yazılmaz (isim kişisel veri); canlıdan `tools/migration/tani-izin-vermeyenler.ts` ile alınır. 16.12: sağlık
+  HAYIR 47, kampanya HAYIR 48.
+- **Sağlık HAYIR** → 31 Ocak 2027'de hâlâ hayırsa yalnız **sağlık verisi** (ölçümler, gelişim fotoğrafları, kalori kayıtları)
+  silinir; olaylar silinmez (#1), silme sebepli/izli bir betikle ve **owner "sil" deyince** yapılır. Üye kaydı, paket,
+  ödeme, rezervasyon sözleşmenin/kanunun gereği — izin reddi yüzünden **silinmez**.
+- **Kampanya HAYIR** → silinecek bir şey yok. Yalnız `marketing` kategorisi gitmez (core `decide.ts`: `no_consent` ile
+  bastırılır); ders iptali, ödeme, rezervasyon gibi **bilgilendirme** mesajları izinden bağımsız gider.
+- Üye izinlerini istediği an değiştirebilir: uygulama Profil › Kişisel verilerim; portal Profil › Kişisel verilerim
+  (`/portal/kisisel-verilerim`). İlk açılışta portal da aynı onay ekranını gösterir (`needsAnswer`).
+- Kalori takibi sağlık iznine bağlı (owner 16.12): sağlığa HAYIR diyen yeni veri giremez; durdurma/silme serbest.

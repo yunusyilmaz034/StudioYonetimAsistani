@@ -33,6 +33,17 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 16 Aralık — KVKK onayı portala geldi + kalori takibi sağlık iznine bağlandı ([[OR-144]]) — commit'li, GECE deploy
+- Portal: `needsAnswer` ise her sayfanın üstünde onay ekranı (`portal/(member)/consent-gate.tsx`, mobil metinle aynı);
+  Profil › Kişisel verilerim → `/portal/kisisel-verilerim` (izni sonradan aç/kapat). Mobil metne "kalori takibi kullanılamaz"
+  eklendi — OTA ile (yalnız 1.10.0) gider, henüz gönderilmedi.
+- `server/energy.ts`: sağlığa açık HAYIR → yeni kalori/öğün/kardiyo/kilo kaydı `health_consent_declined` (üyeye dönük metin);
+  stop / remove_cardio / meal_remove / meal_prefs serbest. Eski uygulama hata metnini Alert'te gösteriyor.
+- Durum 16.12: 402 aktif üye; sağlık EVET 77, HAYIR 39 (+8 yeniden sorulacak), cevapsız 278 (paketli 109).
+- **31 Ocak 2027:** `tani-izin-vermeyenler.ts` çalıştır, owner'la bak; owner "sil" derse yalnız sağlık verisi silinir (OR-144).
+- Bekleyen: paketli cevapsız 109 üyeye tek uygulama bildirimi — owner "gönder" diyecek. Metin önerisi: *"Kişisel verilerinle
+  ilgili tercihlerini güncellemen gerekiyor. Uygulamayı açman yeterli, 30 saniye sürer 🌸"*.
+
 ### 16 Aralık — FAZ AG-1 + AG-2: asistanlar bizi okuyabiliyor ([[OR-143]], Doc 37) — commit'li, GECE deploy
 - Panel: `/agent/retro/llms.txt` (canlı fiyatlı düz metin) + `/agent/retro/mcp` (MCP, yalnız okuma: `studio_info`,
   `list_packages`, `class_schedule` boş yerle, `membership_link`) + `/uyelik`'te JSON-LD + online satışta `acquisition`

@@ -117,6 +117,16 @@ export function PortalProfileScreen(props: {
         </div>
       </Section>
 
+      <Section title="Kişisel verilerim">
+        <a
+          href="/portal/kisisel-verilerim"
+          className="flex min-h-11 items-center justify-between rounded-xl border border-border bg-card p-4 text-sm font-medium text-foreground shadow-sm"
+        >
+          İzinlerim (sağlık verisi, kampanya iletisi)
+          <span className="text-primary">Değiştir</span>
+        </a>
+      </Section>
+
       <Section title="Şifre">
         <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
           <Field label="Mevcut şifre">

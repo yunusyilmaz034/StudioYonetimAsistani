@@ -118,7 +118,11 @@ async function salesPageJsonLd(studioId: string): Promise<Record<string, unknown
   const config = await agentChannelConfig(studioId)
   if (!config) return null
   const h = await headers()
-  const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host') ?? ''}`
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? ''
+  const origin =
+    host && !host.startsWith('localhost')
+      ? `${h.get('x-forwarded-proto') ?? 'https'}://${host}`
+      : (process.env.PUBLIC_APP_URL ?? '').replace(/\/+$/, '')
   const [studio, packages] = await Promise.all([publicStudio(studioId, config), publicPackages(studioId, origin, 'schema_org')])
   return gymJsonLd(studio, packages, `${origin}/uyelik?s=${encodeURIComponent(studioId)}`)
 }

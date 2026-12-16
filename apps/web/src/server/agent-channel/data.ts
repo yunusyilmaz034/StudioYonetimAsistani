@@ -101,10 +101,12 @@ export async function agentTools(studioId: string, config: AgentChannelConfig, b
   }
 }
 
-/** The public origin this request came in on (App Hosting sits behind a proxy). */
+/** The public origin this request came in on. Behind Cloud Run the request URL is localhost:8080 (the PAYTR
+ *  return route learned this the hard way), so forwarded headers first, then PUBLIC_APP_URL. */
 export function publicOrigin(req: Request): string {
   const h = req.headers
   const host = h.get('x-forwarded-host') ?? h.get('host')
   const proto = h.get('x-forwarded-proto') ?? 'https'
-  return host ? `${proto}://${host}` : new URL(req.url).origin
+  if (host && !host.startsWith('localhost')) return `${proto}://${host}`
+  return (process.env.PUBLIC_APP_URL ?? '').replace(/\/+$/, '') || new URL(req.url).origin
 }
