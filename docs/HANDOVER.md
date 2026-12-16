@@ -33,6 +33,10 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 16 Aralık — iOS 1.10.0 (build 20) App Review'a GÖNDERİLDİ (11:55, "Waiting for Review")
+- App Store Connect'te 1.10.0 sürümü açıldı, build 20 bağlandı, TR + EN "What's New" yazıldı (eski 1.9.0 metni silindi).
+  Apple: 48 saate kadar. Android 1.10.0 üretimde %100 (`pnpm android:tracks`, 16.12).
+
 ### 16 Aralık — KVKK onayı portala geldi + kalori takibi sağlık iznine bağlandı ([[OR-144]]) — commit'li, GECE deploy
 - Portal: `needsAnswer` ise her sayfanın üstünde onay ekranı (`portal/(member)/consent-gate.tsx`, mobil metinle aynı);
   Profil › Kişisel verilerim → `/portal/kisisel-verilerim` (izni sonradan aç/kapat). Mobil metne "kalori takibi kullanılamaz"
