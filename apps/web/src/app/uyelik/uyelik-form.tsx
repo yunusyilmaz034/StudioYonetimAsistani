@@ -8,6 +8,16 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { createPublicMembershipCheckoutAction } from '@/server/actions/payments'
 
+// The referring site's HOST only (chatgpt.com, instagram.com) — never the full URL, which can carry a
+// search query or someone's profile path.
+function referrerHost(): string | null {
+  try {
+    return document.referrer ? new URL(document.referrer).hostname : null
+  } catch {
+    return null
+  }
+}
+
 const tl = (kurus: number) => `${(kurus / 100).toLocaleString('tr-TR')} ₺`
 
 function DocLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -61,9 +71,12 @@ export function UyelikForm({
   studioId,
   items,
   initialProductId,
+  source,
 }: {
   studioId: string
   items: readonly UyelikItem[]
+  // Where the buyer came from (`?utm_source=`, e.g. chatgpt.com or our own ai_agent link) — FAZ AG-1.
+  source?: string
   // The marketing site links straight to a package (`?p=`). An unknown id falls back to the first —
   // a stale link from an old post must still land on a working page, never on an empty one.
   initialProductId?: string
@@ -105,6 +118,7 @@ export function UyelikForm({
         salesContractConsent: contract,
         earlyStartConsent: earlyStart,
         marketingConsent: marketing,
+        acquisition: { source: source ?? null, referrer: referrerHost() },
       })
       if (res.ok) {
         window.location.href = res.redirectUrl // → PAYTR

@@ -241,13 +241,13 @@ otomatik kesim, PDF'in üyeye gitmesi.
 
 ---
 
-## FAZ AG — 🤖 Asistan Kanalı (ÖNERİ, 2026-12-16 — owner planı istedi, uygulama onayı bekliyor)
+## FAZ AG — 🤖 Asistan Kanalı (owner onaylı 2026-12-16: AG-1 + AG-2 başladı; AG-3/AG-4 ayrı onay; [[OR-143]])
 
 Plan: [`architecture/37-agent-channel.md`](architecture/37-agent-channel.md). İki kol: **A · yeni müşteri** (ChatGPT/Claude
 "yakınımda kadınlara özel salon" sorusunda bulunmak) ve **B · üye kullanımı** (üye asistanına "salı 19:00'a yaz" der).
 - **AG-0** · Ölçüm + işletme kayıtları (Bing Places, Google, Apple, tutarlı ad/adres/telefon) — owner, kod yok.
-- **AG-1** · Makinenin okuduğu site: `llms.txt` + schema.org + yorum hatırlatması + "nereden geldi" ölçümü.
-- **AG-2** · Herkese açık MCP, yalnız okuma: stüdyo bilgisi, ders programı + boş yer, paketler, üyelik linki. Üye verisi yok.
+- **AG-1** · 🟢 KOD BİTTİ (yorum hatırlatması hariç — mobil sürüm + owner metni) · Makinenin okuduğu site: `llms.txt` + schema.org + yorum hatırlatması + "nereden geldi" ölçümü.
+- **AG-2** · 🟢 KOD BİTTİ · Herkese açık MCP, yalnız okuma: stüdyo bilgisi, ders programı + boş yer, paketler, üyelik linki. Üye verisi yok.
 - **AG-3** · Üye asistanını bağlar (OAuth, bizim giriş ekranı + izin ekranı), kendi paket/rezervasyonunu görür; "Bağlı asistanlar".
 - **AG-4** · Asistanla rezervasyon/iptal — uygulamayla aynı kurallar, önizleme + onay; ödeme yok. ⚠️ olay `source` değeri owner kararı.
 - Sonraya: asistan içinden satın alma (ACP/UCP), çok stüdyolu arama, A2A.

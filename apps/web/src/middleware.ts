@@ -64,6 +64,10 @@ const PUBLIC_PREFIXES = [
   // arrive at a login screen with no way back to the check-in. The page verifies the signed token
   // and requires a member session itself — "public" is reachability, not trust.
   '/g',
+  // FAZ AG (Doc 37) — what AI assistants read: `/agent/{studio}/llms.txt` and the read-only MCP server
+  // `/agent/{studio}/mcp`. An assistant has no session; each route checks the studio turned the channel on
+  // and exposes only what the public sales page already shows.
+  '/agent',
 ]
 
 function isPublic(pathname: string): boolean {

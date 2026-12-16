@@ -1,8 +1,13 @@
 # 37 — Agent Channel (FAZ AG) — PROPOSAL
 
-> **Status: proposed, not approved for implementation.** Owner asked for the plan on 2026-12-16
-> ("hem yeni müşteri edinme hem bağlanan müşterinin uygulamamızı ajanlar sayesinde kullanabilmesi").
-> Nothing here is built. Each milestone below is approved separately (Doc 10).
+> **Status:** AG-1 + AG-2 approved and built (2026-12-16, OR-143); AG-3/AG-4 not approved. `member_agent` source
+> approved for AG-4. Each milestone is approved separately (Doc 10).
+>
+> **As built (AG-1/AG-2):** `apps/web/src/server/agent-channel/` (`shape.ts` pure, `mcp.ts` pure dispatcher, `data.ts`
+> Firestore) · routes `/agent/{studio}/llms.txt` and `/agent/{studio}/mcp` (stateless Streamable HTTP, JSON responses,
+> GET 405, 300 req/h/IP) · `/uyelik` JSON-LD (`ExerciseGym`, `@id` = site `#studio`) · `PaymentIntent.context.acquisition`
+> (`utm_source` + referrer host) · switch `settings/agentChannel {enabled, summary, audience, siteUrl}` · marketing site
+> `~/pilates-site`: `/llms.txt` + `audience` in its JSON-LD. Review prompt NOT built (needs a mobile release + owner copy).
 
 ## 1. Why
 
@@ -33,7 +38,7 @@ makes us measurable; it guarantees nothing.
 
 ### AG-0 · Baseline + listings (owner work, no code)
 - **Measure first.** Ask ChatGPT/Claude/Gemini, location on: *"yakınımda kadınlara özel spor salonu"*,
-  *"Mutlukent reformer pilates"*, *"Ankara kadınlara özel pilates stüdyosu"*. Screenshot who appears. Repeat
+  *"Mutlukent reformer pilates"*, *"Çayırova / Gebze kadınlara özel pilates stüdyosu"*. Screenshot who appears. Repeat
   monthly (same queries, same phone).
 - **Bing Places** — claim/import from Google Business Profile (ChatGPT web search leans on Bing).
 - **Google Business Profile** — categories "Pilates studio" + "Gym"; "kadınlara özel" in the description;

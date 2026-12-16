@@ -33,6 +33,17 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 16 Aralık — FAZ AG-1 + AG-2: asistanlar bizi okuyabiliyor ([[OR-143]], Doc 37) — commit'li, GECE deploy
+- Panel: `/agent/retro/llms.txt` (canlı fiyatlı düz metin) + `/agent/retro/mcp` (MCP, yalnız okuma: `studio_info`,
+  `list_packages`, `class_schedule` boş yerle, `membership_link`) + `/uyelik`'te JSON-LD + online satışta `acquisition`
+  (nereden geldi). Veri: `settings/agentChannel` YAZILDI (`tools/migration/agent-channel-retro-2026-12-16.ts`).
+- Site `~/pilates-site` 1741294: `/llms.txt` + JSON-LD'ye `audience: female` — commit'li, **hosting deploy edilmedi**.
+- Deploy sonrası dene: `curl https://panel.pilatesfitnessbyisil.com/agent/retro/llms.txt` → paketler 9.500/14.000/22.000;
+  MCP: `POST …/agent/retro/mcp` `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"class_schedule","arguments":{"days":2}}}`
+  → yarınki Reformer dersleri + `spotsLeft`. Claude'da "bağlayıcı ekle" ile URL verilip "yarın boş reformer var mı" sorulur.
+- Ölçüm: online satış intent'lerinde `context.acquisition.source` (`ai_agent` / `llms_txt` / `chatgpt.com`…). Rapor ekranı yok (sonra).
+- Yapılmadı: yorum hatırlatması (mobil sürüm + owner metni), AG-0 owner işleri (Bing Places, Google, Apple).
+
 ### 15 Aralık — Elif Işık: Reformer 8 Ders → Hibrit Aylık 2 Pilates + 1 Fitness (owner) — CANLI (veri)
 - `tools/migration/elif-isik-hibrit-2026-12-15.ts --apply`: eski satış/paket iptal, 11.12 5.000 nakit iptal + aynı saatle
   KASASIZ yeniden (bugünkü kasa şişmesin), 15.12 1.500 havale kasasız. Hibrit 6.850 − 350 indirim (owner: 6.500 anlaşıldı)

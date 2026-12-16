@@ -2714,3 +2714,12 @@ Onay ekranında her kutunun altında "Vermezsen: …" açıklaması; 12 Aralık 
 bir kez daha çıkar (`CONSENT_REASK`). Owner: *"silmeden önce bu kişileri bir kez daha çıkarmalıyız"* → hayır diyenlerin eski
 ölçümleri ancak ikinci cevaptan sonra, owner onayıyla silinir. Kampanya izni: kağıt form geçerli; uygulamadaki daha yeni
 "hayır" onu geçer. 11 Aralık: Belgeler'de HİÇ açık rıza formu yoktu (379 aktif üye cevapsız) — formlar yüklenmeli.
+
+**OR-143 · Asistan kanalı (FAZ AG): yalnız herkese açık bilgi; asistanla yapılan üye işlemi `member_agent` kaynağıyla ayrı görünür.** (2026-12-16)
+
+Owner Doc 37 planını istedi, sonra *"tamam AG-1 ve AG-2'ye başla, evet member_agent olsun"* dedi.
+- AG-1/AG-2 yalnızca **zaten herkese açık** olanı yayınlar (stüdyo bilgisi, saatler, online paketler ve fiyatları, ders
+  programı + boş yer). Üye adı, rezerve PT seansı, iç kural metinleri (`settings/ai`) **asla** bu kanaldan çıkmaz; eğitmen
+  yalnız adıyla. Kanal stüdyo başına açılır (`settings/agentChannel.enabled`), başka stüdyo kendiliğinden yayınlanmaz.
+- AG-4'te (asistanla rezervasyon/iptal) olay zarfının `source` değerine **`member_agent`** eklenecek — owner onaylı şema
+  kararı; "asistandan kaç rezervasyon geldi" ölçülebilsin diye. AG-4 başlamadan eklenmez.

@@ -681,6 +681,15 @@ export async function createPublicMembershipCheckoutAction(input: unknown) {
       // İsteğe bağlı. Never a condition of purchase — a marketing consent that gates a sale is not
       // freely given and therefore is not a consent at all.
       marketingConsent: z.boolean().default(false),
+      // FAZ AG-1 — where the buyer came from. Optional, short, and stored as given: it is a marketing
+      // signal ("did assistants bring anyone?"), never a decision input.
+      acquisition: z
+        .object({
+          source: z.string().trim().max(60).regex(/^[\w.-]+$/).nullable().optional(),
+          referrer: z.string().trim().max(120).regex(/^[\w.-]+$/).nullable().optional(),
+        })
+        .optional()
+        .catch(undefined),
     })
     .parse(input)
   const ctx = publicCtx(p.studioId)
@@ -750,6 +759,9 @@ export async function createPublicMembershipCheckoutAction(input: unknown) {
           : []),
       ],
       note: 'Online üyelik satışı',
+      ...(p.acquisition?.source || p.acquisition?.referrer
+        ? { acquisition: { source: p.acquisition.source ?? null, referrer: p.acquisition.referrer ?? null } }
+        : {}),
     },
     expiresAt: null,
     failureReason: null,

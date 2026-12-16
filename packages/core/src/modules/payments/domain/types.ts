@@ -91,6 +91,9 @@ export type PaymentIntentContext = {
   // callback to settle it as the member's own payment (kasa + clear her debt) rather than an
   // unattributed PF-37 collection. State only — never part of an event payload.
   readonly branchId?: string
+  // FAZ AG-1 (Doc 37) — where a public buyer came from: `?utm_source=` and the referring HOST. A marketing
+  // signal on the intent (state, not an event), never a decision input. Absent on older intents.
+  readonly acquisition?: { readonly source: string | null; readonly referrer: string | null }
 }
 
 export type PaymentIntent = {

@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import { CheckCircle2Icon, ShieldCheckIcon, XCircleIcon } from 'lucide-react'
 
+import { headers } from 'next/headers'
+
 import { getPublicProductsAction } from '@/server/actions/payments'
+import { agentChannelConfig, publicPackages, publicStudio } from '@/server/agent-channel/data'
+import { gymJsonLd } from '@/server/agent-channel/shape'
 
 import { UyelikForm } from './uyelik-form'
 import { Toaster } from '@/components/ui/sonner'
@@ -30,14 +34,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function UyelikPage({
   searchParams,
 }: {
-  searchParams: Promise<{ s?: string; p?: string; ok?: string; fail?: string }>
+  searchParams: Promise<{ s?: string; p?: string; ok?: string; fail?: string; utm_source?: string }>
 }) {
   const sp = await searchParams
   const studioId = sp.s ?? ''
   const res = studioId ? await getPublicProductsAction({ studioId }) : ({ ok: false as const, studioName: 'Stüdyo', items: [] })
+  const jsonLd = studioId ? await salesPageJsonLd(studioId) : null
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+      {jsonLd ? (
+        // FAZ AG-1 — machine-readable studio + offers for search engines and AI assistants. Only when the
+        // studio turned the agent channel on. `<` is escaped so no catalogue text can close the script tag.
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      ) : null}
       <div className="flex flex-col items-center gap-1.5 text-center">
         <p className="text-lg font-semibold text-foreground">{res.studioName}</p>
         <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -84,7 +94,12 @@ export default async function UyelikPage({
           Şu anda online satışa açık paket yok. Lütfen stüdyoyla iletişime geç.
         </p>
       ) : (
-        <UyelikForm studioId={studioId} items={res.items} {...(sp.p ? { initialProductId: sp.p } : {})} />
+        <UyelikForm
+          studioId={studioId}
+          items={res.items}
+          {...(sp.p ? { initialProductId: sp.p } : {})}
+          {...(sp.utm_source ? { source: sp.utm_source } : {})}
+        />
       )}
 
       <p className="text-center text-xs text-muted-foreground">
@@ -97,4 +112,13 @@ export default async function UyelikPage({
       <Toaster />
     </main>
   )
+}
+
+async function salesPageJsonLd(studioId: string): Promise<Record<string, unknown> | null> {
+  const config = await agentChannelConfig(studioId)
+  if (!config) return null
+  const h = await headers()
+  const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host') ?? ''}`
+  const [studio, packages] = await Promise.all([publicStudio(studioId, config), publicPackages(studioId, origin, 'schema_org')])
+  return gymJsonLd(studio, packages, `${origin}/uyelik?s=${encodeURIComponent(studioId)}`)
 }
