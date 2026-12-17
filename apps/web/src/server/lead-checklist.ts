@@ -114,8 +114,11 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
         ? `${String(c.reason || 'İlgileniyordu')} — ${gun} gündür yazmadı, bir dönüş yapın.`
         : String(c.reason || 'İlgili görünüyor — bir an önce dönün.')
 
-    // Seçilen sonuç ve notu satırın başında: "Devam ediyor — cumartesi gelecek".
-    const takipYazisi = takip ? `${LEAD_FOLLOW_UP_LABEL[takip.status]}${takip.note ? ` — ${takip.note}` : ''} · ` : ''
+    // Seçilen sonuç ve notu satırın altında: "Devam ediyor — cumartesi gelecek". `detail`e YAZILMAZ: detail AI
+    // anlatıcısına gider ve resepsiyonun serbest notu isim/telefon taşıyabilir (#6 ruhu — PII LLM'e gitmez).
+    const takipNotu = takip
+      ? { text: `${LEAD_FOLLOW_UP_LABEL[takip.status]}${takip.note ? ` — ${takip.note}` : ''}`, byName: takip.byName ?? '', at: takip.at }
+      : null
 
     rows.push({
       item: {
@@ -126,7 +129,8 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
         severity: waiting || asama === 'randevu' ? 'urgent' : 'attention',
         subject: { id: key, name },
         title: baslik,
-        detail: `${takipYazisi}${detay}`,
+        detail: detay,
+        ...(takipNotu ? { lastNote: takipNotu } : {}),
         href: `/conversations?phone=${encodeURIComponent(key)}`,
         actionLabel: 'Sohbeti aç',
       },

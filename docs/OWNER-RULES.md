@@ -2744,7 +2744,7 @@ Owner: *"burada dönüş yaptıysak buraya gelmesin … düşünecek, dönecek v
 çıksın, böyle dediyse ona göre buraya gelsin gelmesin"*. Kural `apps/web/src/lib/lead-visibility.ts` (saf, testli).
 - **Bir insan cevap verdiyse** (panelden, ya da Instagram uygulamasından) ve kişi o zamandan beri yazmadıysa satır gelmez.
   Kişi yeniden yazınca geri gelir. AI'ın cevabı dönüş SAYILMAZ. Operatör bekleyen satır her zaman gelir.
-- **Sonuç (tik → açılır liste):** Devam ediyor → listede kalır, tiklenmez, notu satırın başında · Düşünecek, dönecek →
+- **Sonuç (tik → açılır liste):** Devam ediyor → listede kalır, tiklenmez, notu satırın altında (AI anlatıcısına gitmez) · Düşünecek, dönecek →
   7 gün gelmez, sonra notuyla gelir · Düşünmüyor → bir daha gelmez, Satış Hunisi'nde lead `lost/not_interested` ·
   Aradım, açmadı → eski soğuma. Seçimden sonra kişi yazarsa seçim eskir, satır gelir.
 - Sonuç sohbet belgesinde (`conversations/{key}.leadFollowUp`) durur; günlük tik belgesi gibi atılmaz.
