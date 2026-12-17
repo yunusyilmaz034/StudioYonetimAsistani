@@ -220,7 +220,9 @@ export async function recordLeadCallAction(input: unknown) {
       await logInteractionAction({ kind: 'call', leadId: lead.id, memberId: null, text, outcome: INTERACTION[status] })
       // "Düşünmüyor" Satış Hunisi'nde de kayıp: aynı gerçek iki ekranda iki farklı şey söylemesin.
       if (status === 'declined' && lead.stage !== 'won' && lead.stage !== 'lost') {
-        await loseLeadAction({ leadId: lead.id, reason: 'not_interested', note: text })
+        // Not olarak SABİT etiket: `lead.lost` olayının payload'ı notu taşıyor ve olay silinemez (#6) —
+        // resepsiyonun serbest metni isim/telefon içerebilir. Gerçek not Interaction'da ve sohbette duruyor.
+        await loseLeadAction({ leadId: lead.id, reason: 'not_interested', note: LEAD_FOLLOW_UP_LABEL.declined })
       }
     }
   } catch {
