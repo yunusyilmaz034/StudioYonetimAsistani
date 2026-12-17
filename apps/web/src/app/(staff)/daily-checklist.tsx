@@ -19,6 +19,16 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { LEAD_FOLLOW_UP_LABEL, THINKING_DAYS, type LeadFollowUpStatus } from '@/lib/lead-visibility'
+
+const LEAD_OUTCOMES: readonly LeadFollowUpStatus[] = ['ongoing', 'thinking', 'declined', 'no_answer']
+const LEAD_OUTCOME_HINT: Readonly<Record<LeadFollowUpStatus, string>> = {
+  ongoing: 'Listede kalır, notu satırda görünür.',
+  thinking: `${THINKING_DAYS} gün listeye gelmez; o arada yazarsa hemen gelir.`,
+  declined: 'Bir daha gelmez; Satış Hunisi’nde kaybedildi olur. Yeniden yazarsa gelir.',
+  no_answer: 'Birkaç gün sonra yeniden listeye gelir.',
+}
 import { isStaleDeployment, STALE_DEPLOYMENT_MESSAGE } from '@/lib/stale-deployment'
 
 interface Row {
@@ -353,6 +363,8 @@ export function DailyChecklist({ items, snoozedCount = 0 }: { items: readonly Ad
             setCalling(null)
             setDone(new Map(entries.map((e) => [e.itemId, e.byName])))
             setNotes(new Map(entries.flatMap((e) => (e.note ? [[e.itemId, e.note] as const] : []))))
+            // Seçilen sonuç sohbete yazıldı; satırın notu ve görünürlüğü sunucudan gelsin.
+            router.refresh()
           }}
         />
       ) : null}
@@ -518,6 +530,9 @@ function DebtFollowUpDialog({
 //
 // *"Bunlara not ekleyebilsin: aradım açmadı, aradım gelecek gibi."*
 //
+// 2026-12-17 (owner): üç düğme yerine açılır liste — Devam ediyor · Düşünecek, dönecek · Düşünmüyor ·
+// Aradım, açmadı. Satırın panoda ne zaman susacağı seçimden çıkar (lib/lead-visibility.ts).
+//
 // Üç düğme, çünkü resepsiyonun günde kırk kez yapacağı bir iş yazı işine dönüştürülemez. Not
 // İSTEĞE BAĞLI: boş bırakılırsa sonucun kendisi yazılıyor ("Arandı, açmadı"). Zorunlu bir metin
 // alanı, üç tıkla biten işi bir forma çevirir ve o form doldurulmadığı için kayıt hiç tutulmaz.
@@ -540,11 +555,13 @@ function LeadCallDialog({
   // Satır kimliği `wa:{telefon}` — lead kimliği burada yok, sunucu telefondan buluyor.
   const phone = row.id.startsWith('wa:') ? row.id.slice(3) : ''
 
-  async function kaydet(outcome: 'reached' | 'no_answer' | 'callback') {
+  const [outcome, setOutcome] = useState<LeadFollowUpStatus>('ongoing')
+
+  async function kaydet() {
     setBusy(true)
     try {
       const entries = await recordLeadCallAction({ dayKey, itemId: row.id, phone, outcome, note })
-      toast.success('Arama kaydedildi.')
+      toast.success('Kaydedildi.')
       onDone(entries)
     } catch (e) {
       toast.error(isStaleDeployment(e) ? STALE_DEPLOYMENT_MESSAGE : 'Kaydedilemedi.')
@@ -556,9 +573,26 @@ function LeadCallDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Arama sonucu</DialogTitle>
+          <DialogTitle>Lead sonucu</DialogTitle>
           <DialogDescription className="truncate">{row.headline}</DialogDescription>
         </DialogHeader>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium">Ne dedi?</label>
+          <Select value={outcome} onValueChange={(v) => setOutcome((v as LeadFollowUpStatus | null) ?? 'ongoing')}>
+            <SelectTrigger className="w-full">
+              <SelectValue>{LEAD_FOLLOW_UP_LABEL[outcome]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {LEAD_OUTCOMES.map((o) => (
+                <SelectItem key={o} value={o}>
+                  {LEAD_FOLLOW_UP_LABEL[o]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">{LEAD_OUTCOME_HINT[outcome]}</p>
+        </div>
 
         <div className="space-y-1.5">
           <label className="text-sm font-medium">Not (isteğe bağlı)</label>
@@ -570,19 +604,11 @@ function LeadCallDialog({
           />
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-3">
-          <Button variant="outline" disabled={busy} onClick={() => void kaydet('no_answer')}>
-            Açmadı
-          </Button>
-          <Button variant="outline" disabled={busy} onClick={() => void kaydet('callback')}>
-            Gelecek
-          </Button>
-          <Button disabled={busy} onClick={() => void kaydet('reached')}>
-            Görüşüldü
-          </Button>
-        </div>
+        <Button disabled={busy} onClick={() => void kaydet()}>
+          Kaydet
+        </Button>
         <p className="text-xs text-muted-foreground">
-          Arama lead’in geçmişine kaydedilir. Satır bir hafta listede çıkmaz; hâlâ sessizse geri gelir.
+          Sohbetten cevap verdiyseniz satır kendiliğinden düşer; kişi yeniden yazarsa geri gelir.
         </p>
       </DialogContent>
     </Dialog>

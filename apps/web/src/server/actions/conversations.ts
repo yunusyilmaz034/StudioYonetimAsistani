@@ -230,7 +230,9 @@ export async function replyConversationAction(input: unknown) {
     const snap = await tx.get(ref)
     const c = (snap.data() as Record<string, unknown> | undefined) ?? {}
     const msgs = ((c.messages as ConvMsg[] | undefined) ?? []).concat({ role: 'assistant', text: p.text, at: now }).slice(-MAX_HISTORY)
-    const update: Record<string, unknown> = { needsAttention: false, lastAt: now, messages: msgs }
+    // `humanRepliedAt`: bir insan cevap verdi — panodaki "dönüş yapın" satırı kişi yeniden yazana kadar susar
+    // (owner, 2026-12-17; lead-visibility.ts). Instagram taslağını onaylayıp göndermek de insanın cevabıdır.
+    const update: Record<string, unknown> = { needsAttention: false, lastAt: now, messages: msgs, humanRepliedAt: now }
     if (!(channel === 'instagram' && p.fromDraft)) update.status = 'human'
     if (channel === 'instagram') {
       update.draft = null

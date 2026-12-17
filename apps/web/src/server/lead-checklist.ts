@@ -3,6 +3,7 @@ import { FirestoreCrmRepository, type TenantContext } from '@studio/core'
 import { loadNotCustomerKeys } from './conversation-exclusions'
 import { adminDb } from './firebase-admin'
 import type { AdvisorItem } from './advisor-query'
+import { LEAD_FOLLOW_UP_LABEL, leadHiddenReason, type LeadFollowUp } from '@/lib/lead-visibility'
 
 // WHATSAPP LEAD'LERİ, PANODA (owner, 2026-09-01'de yeniden yazıldı).
 //
@@ -78,6 +79,10 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
     const asama = ((c.stage as Asama | undefined) ?? ESKI[String(c.temp ?? '')] ?? null) as Asama | null
     const waiting = Boolean(c.needsAttention)
     if (!asama && !waiting) continue
+    // Dönüş yapıldıysa ya da sonuç "düşünecek / düşünmüyor" ise satır susar (owner, 2026-12-17 — lead-visibility).
+    // Operatör bekleyen satır susmaz: karşıda cevap bekleyen biri var.
+    if (!waiting && leadHiddenReason(c as Parameters<typeof leadHiddenReason>[0], now)) continue
+    const takip = (c.leadFollowUp as LeadFollowUp | undefined) ?? null
 
     // IG-1: open by the conversation KEY; name an Instagram lead by her @username, never by the raw id.
     const key = d.id
@@ -109,6 +114,9 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
         ? `${String(c.reason || 'İlgileniyordu')} — ${gun} gündür yazmadı, bir dönüş yapın.`
         : String(c.reason || 'İlgili görünüyor — bir an önce dönün.')
 
+    // Seçilen sonuç ve notu satırın başında: "Devam ediyor — cumartesi gelecek".
+    const takipYazisi = takip ? `${LEAD_FOLLOW_UP_LABEL[takip.status]}${takip.note ? ` — ${takip.note}` : ''} · ` : ''
+
     rows.push({
       item: {
         id: instagram ? `ig:${key}` : `wa:${phone}`,
@@ -118,7 +126,7 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
         severity: waiting || asama === 'randevu' ? 'urgent' : 'attention',
         subject: { id: key, name },
         title: baslik,
-        detail: detay,
+        detail: `${takipYazisi}${detay}`,
         href: `/conversations?phone=${encodeURIComponent(key)}`,
         actionLabel: 'Sohbeti aç',
       },

@@ -12,7 +12,8 @@ import { adminDb } from '../firebase-admin'
 import { narrateChecklist, type DailyChecklist } from '../ai/anthropic'
 import { loadAiSettings } from './ai-settings'
 import type { AdvisorItem } from '../advisor-query'
-import { logInteractionAction } from './crm'
+import { logInteractionAction, loseLeadAction } from './crm'
+import { LEAD_FOLLOW_UP_LABEL, type LeadFollowUp, type LeadFollowUpStatus } from '@/lib/lead-visibility'
 import type { TickedItem } from '../checklist-snooze'
 
 // The dashboard (owner + reception) asks the AI to turn today's deterministic advisor items into a warm,
@@ -175,20 +176,40 @@ export async function recordLeadCallAction(input: unknown) {
       // Boş olabilir: Instagram lead'inin (`ig:` satırı) telefonu yok (IG-1). 2026-11-04'e kadar `min(1)`ydi ve
       // Instagram satırında "Arama sonucu" kaydı 500 veriyordu — resepsiyon: "notlarım çalışmıyor".
       phone: z.string().default(''),
-      outcome: z.enum(['reached', 'no_answer', 'callback']),
+      // 2026-12-17 (owner): açılır listeden sonuç — lead-visibility.ts satırın ne zaman susacağını buradan okur.
+      // Eski üç değer, açık kalmış eski sekmeler için hâlâ kabul ediliyor.
+      outcome: z.enum(['ongoing', 'thinking', 'declined', 'no_answer', 'reached', 'callback']),
       note: z.string().trim().max(200).default(''),
     })
     .parse(input)
   const ctx = await requireTenantContext(OPS)
 
-  const OUTCOME_TR: Record<typeof p.outcome, string> = {
-    reached: 'Arandı, görüşüldü',
-    no_answer: 'Arandı, açmadı',
-    callback: 'Arandı, gelecek',
+  const status: LeadFollowUpStatus = p.outcome === 'reached' ? 'ongoing' : p.outcome === 'callback' ? 'thinking' : p.outcome
+  // Lead'in kalıcı geçmişindeki (`Interaction`) karşılığı. Enum değişmedi — yeni bir şema yok.
+  const INTERACTION: Record<LeadFollowUpStatus, 'reached' | 'no_answer' | 'callback'> = {
+    ongoing: 'reached',
+    thinking: 'callback',
+    declined: 'reached',
+    no_answer: 'no_answer',
   }
   // Metin BOŞ BIRAKILAMAZ (`logInteraction` reddediyor) — sonucun Türkçesi varsayılan. Resepsiyonun
   // her aramada bir cümle yazmaya mecbur olması, üç tıkla biten işi yazı işine çevirirdi.
-  const text = p.note.trim() || OUTCOME_TR[p.outcome]
+  const text = p.note.trim() || LEAD_FOLLOW_UP_LABEL[status]
+
+  // Sonuç SOHBETİN kendisine yazılır: günlük tik belgesi ertesi gün atılır, "düşünmüyor" ise kalıcıdır.
+  const key = p.itemId.replace(/^(wa|ig):/, '')
+  try {
+    const ref = adminDb().doc(`studios/${ctx.studioId}/conversations/${key}`)
+    if ((await ref.get()).exists) {
+      const uid = ctx.actor.id as string
+      const staff = await adminDb().collection('studios').doc(ctx.studioId as string).collection('staff').doc(uid).get()
+      const byName = (staff.data()?.displayName as string | undefined)?.trim() || uid
+      const followUp: LeadFollowUp = { status, note: p.note.trim(), at: Date.now(), byName }
+      await ref.set({ leadFollowUp: followUp }, { merge: true })
+    }
+  } catch {
+    /* sohbete yazılamadıysa arama kaydı ve tik yine atılır */
+  }
 
   // Lead'i TELEFONDAN buluyoruz: checklist satırı `wa:{phone}` kimliğini taşıyor, lead kimliğini
   // değil. Lead yoksa (sohbet var, huniye hiç düşmemiş) arama kaydı yazılmaz ama TİK YİNE ATILIR —
@@ -196,12 +217,19 @@ export async function recordLeadCallAction(input: unknown) {
   try {
     const lead = p.phone ? (await new FirestoreCrmRepository(adminDb()).listLeads(ctx)).find((l) => l.phone === p.phone) : undefined
     if (lead) {
-      await logInteractionAction({ kind: 'call', leadId: lead.id, memberId: null, text, outcome: p.outcome })
+      await logInteractionAction({ kind: 'call', leadId: lead.id, memberId: null, text, outcome: INTERACTION[status] })
+      // "Düşünmüyor" Satış Hunisi'nde de kayıp: aynı gerçek iki ekranda iki farklı şey söylemesin.
+      if (status === 'declined' && lead.stage !== 'won' && lead.stage !== 'lost') {
+        await loseLeadAction({ leadId: lead.id, reason: 'not_interested', note: text })
+      }
     }
   } catch {
     /* arama kaydı yazılamadıysa tik yine de atılır — ikisinden hangisinin daha değerli olduğu belli */
   }
 
+  // "Devam ediyor" TİKLENMEZ: tik satırı soğutur, owner ise devam edenin listede kalmasını istiyor. Not
+  // sohbette durduğu için satırın başında görünür.
+  if (status === 'ongoing') return getChecklistDoneAction(p.dayKey)
   return setChecklistDoneAction({ dayKey: p.dayKey, items: [{ id: p.itemId, kind: 'hot_lead' }], done: true, note: text })
 }
 

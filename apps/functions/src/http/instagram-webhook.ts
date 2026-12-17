@@ -71,6 +71,7 @@ export interface InstagramConversation extends Conversation {
   // Her last message — the 24-hour reply window is measured from here, not from `lastAt` (which our
   // own replies move too).
   lastUserAt?: number
+  humanRepliedAt?: number
   // The AI's prepared reply in draft mode. Cleared by any reply (panel, Instagram app) or a hand-over.
   draft?: { text: string; at: number } | null
 }
@@ -151,6 +152,8 @@ async function processEcho(sid: string, igsid: string, mid: string, text: string
   conv.status = 'human'
   conv.needsAttention = false
   conv.draft = null
+  // Instagram uygulamasından verilen cevap da bir dönüştür: panodaki lead satırı susar (owner, 2026-12-17).
+  conv.humanRepliedAt = at || Date.now()
   conv.lastAt = Math.max(conv.lastAt, at || Date.now())
   await ref.set(conv, { merge: true })
 }
