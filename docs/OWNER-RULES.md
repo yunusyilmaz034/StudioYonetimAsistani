@@ -2738,3 +2738,13 @@ Owner: *"sağlık ve kampanya izni vermeyenleri not et, 30 Ocak'a kadar izin ver
 - Üye izinlerini istediği an değiştirebilir: uygulama Profil › Kişisel verilerim; portal Profil › Kişisel verilerim
   (`/portal/kisisel-verilerim`). İlk açılışta portal da aynı onay ekranını gösterir (`needsAnswer`).
 - Kalori takibi sağlık iznine bağlı (owner 16.12): sağlığa HAYIR diyen yeni veri giremez; durdurma/silme serbest.
+
+**OR-145 · Panodaki lead satırı: dönüş yapıldıysa gelmez; sonucu açılır listeden seçilir.** (2026-12-17)
+Owner: *"burada dönüş yaptıysak buraya gelmesin … düşünecek, dönecek veya düşünmüyor diye bir dropdown ile seçenek
+çıksın, böyle dediyse ona göre buraya gelsin gelmesin"*. Kural `apps/web/src/lib/lead-visibility.ts` (saf, testli).
+- **Bir insan cevap verdiyse** (panelden, ya da Instagram uygulamasından) ve kişi o zamandan beri yazmadıysa satır gelmez.
+  Kişi yeniden yazınca geri gelir. AI'ın cevabı dönüş SAYILMAZ. Operatör bekleyen satır her zaman gelir.
+- **Sonuç (tik → açılır liste):** Devam ediyor → listede kalır, tiklenmez, notu satırın başında · Düşünecek, dönecek →
+  7 gün gelmez, sonra notuyla gelir · Düşünmüyor → bir daha gelmez, Satış Hunisi'nde lead `lost/not_interested` ·
+  Aradım, açmadı → eski soğuma. Seçimden sonra kişi yazarsa seçim eskir, satır gelir.
+- Sonuç sohbet belgesinde (`conversations/{key}.leadFollowUp`) durur; günlük tik belgesi gibi atılmaz.

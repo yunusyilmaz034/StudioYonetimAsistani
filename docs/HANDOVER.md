@@ -33,6 +33,11 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 17 Aralık 12:05 — Panodaki lead satırı: dönüş yapıldıysa gelmez + sonuç açılır listesi ([[OR-145]]) — COMMIT, DEPLOY BEKLİYOR
+b1be11e3. Canlı veriyle ölçüldü: dönemdeki ~109 lead satırından **26'sı** (23 Instagram, 3 WhatsApp) "cevap verdik" diye
+hemen düşer; kalan 64 WhatsApp satırını AI cevaplamış, insan değil — onlar açılır listeyle kapanacak. Web (App Hosting) +
+functions (`instagramWebhook`, uygulamadan verilen cevabı işaretler) deploy'u gerekiyor.
+
 ### 17 Aralık 09:45 — KVKK tercih hatırlatması GÖNDERİLDİ (owner 16.12: "bildirimi sabah gönder")
 `tools/migration/kvkk-tercih-hatirlatma-2026-12-17.ts` (idempotent; tekrar çalıştırmak kimseye ikinci kez göndermez).
 Kitle: aktif + paketli + `consent` hiç yok − test hesapları = **104** (16.12'de 109'du). Operasyonel şablon
