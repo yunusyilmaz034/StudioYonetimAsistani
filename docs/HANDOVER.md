@@ -33,6 +33,13 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 17 Aralık 09:45 — KVKK tercih hatırlatması GÖNDERİLDİ (owner 16.12: "bildirimi sabah gönder")
+`tools/migration/kvkk-tercih-hatirlatma-2026-12-17.ts` (idempotent; tekrar çalıştırmak kimseye ikinci kez göndermez).
+Kitle: aktif + paketli + `consent` hiç yok − test hesapları = **104** (16.12'de 109'du). Operasyonel şablon
+`kvkk_tercih_hatirlatma` stüdyo verisi olarak yazıldı (push retry'ı aynı metni bulsun diye). Sonuç: in_app **104 teslim**,
+push **59 gitti**, **32 kuyrukta** (`push_rejected` "Expo rejected all tokens" — büyük olasılıkla eski/silinmiş uygulama
+jetonu, retry functions'ta), 13 üyenin push tercihi kapalı → yalnız uygulama içi.
+
 ### 16 Aralık 22:35 — HEPSİ DEPLOY EDİLDİ (owner: "deploy et herşeyi")
 - Panel push 0b415c45 → yeni Cloud Run revizyonu %100. Canlı denendi: `/agent/retro/llms.txt` paketler + saatler ✓;
   MCP `tools/list` 4 araç ✓, `class_schedule` yarınki Reformer dersleri + `spotsLeft` ✓; `/uyelik?s=retro` JSON-LD
