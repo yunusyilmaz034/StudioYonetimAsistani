@@ -13,7 +13,16 @@ import { narrateChecklist, type DailyChecklist } from '../ai/anthropic'
 import { loadAiSettings } from './ai-settings'
 import type { AdvisorItem } from '../advisor-query'
 import { logInteractionAction, loseLeadAction } from './crm'
-import { LEAD_FOLLOW_UP_LABEL, type LeadFollowUp, type LeadFollowUpStatus } from '@/lib/lead-visibility'
+import {
+  LEAD_FOLLOW_UP_LABEL,
+  REMINDER_OPTIONS,
+  reminderAt,
+  type LeadFollowUp,
+  type LeadFollowUpStatus,
+  type LeadOutcome,
+  type ReminderOption,
+} from '@/lib/lead-visibility'
+import { leadOutcomesDoc, LeadOutcomeListSchema, loadLeadOutcomes } from '../lead-outcomes'
 import type { TickedItem } from '../checklist-snooze'
 
 // The dashboard (owner + reception) asks the AI to turn today's deterministic advisor items into a warm,
@@ -176,27 +185,39 @@ export async function recordLeadCallAction(input: unknown) {
       // Boş olabilir: Instagram lead'inin (`ig:` satırı) telefonu yok (IG-1). 2026-11-04'e kadar `min(1)`ydi ve
       // Instagram satırında "Arama sonucu" kaydı 500 veriyordu — resepsiyon: "notlarım çalışmıyor".
       phone: z.string().default(''),
-      // 2026-12-17 (owner): açılır listeden sonuç — lead-visibility.ts satırın ne zaman susacağını buradan okur.
-      // Eski üç değer, açık kalmış eski sekmeler için hâlâ kabul ediliyor.
-      outcome: z.enum(['ongoing', 'thinking', 'declined', 'no_answer', 'reached', 'callback']),
+      // 2026-12-23 (owner): sonuç AYAR (`settings/leadOutcomes`) ve seçmek zorunlu değil — yalnızca not da olur.
+      // Eski iki değer ('reached', 'callback') açık kalmış eski sekmeler için hâlâ kabul ediliyor.
+      outcome: z.string().max(40).nullable().default(null),
       note: z.string().trim().max(200).default(''),
+      remind: z.enum(REMINDER_OPTIONS.map((o) => o.id) as [ReminderOption, ...ReminderOption[]]).nullable().default(null),
     })
     .parse(input)
   const ctx = await requireTenantContext(OPS)
 
-  const status: LeadFollowUpStatus = p.outcome === 'reached' ? 'ongoing' : p.outcome === 'callback' ? 'thinking' : p.outcome
-  // Lead'in kalıcı geçmişindeki (`Interaction`) karşılığı. Enum değişmedi — yeni bir şema yok.
-  const INTERACTION: Record<LeadFollowUpStatus, 'reached' | 'no_answer' | 'callback'> = {
+  const outcomes = await loadLeadOutcomes(ctx.studioId as string)
+  const id = p.outcome === 'reached' ? 'ongoing' : p.outcome === 'callback' ? 'thinking' : p.outcome
+  const chosen: LeadOutcome | null = id ? (outcomes.find((o) => o.id === id) ?? null) : null
+  if (id && !chosen) throw new Error('Bu sonuç artık listede yok — sayfayı yenileyin.')
+  if (!chosen && !p.note) throw new Error('Bir sonuç seçin ya da not yazın.')
+  if (chosen?.askReminder && !p.remind) throw new Error('Bu sonuç için hatırlatma tarihi seçin.')
+  // Kapatan sonuçta hatırlatma anlamsız: satır bir daha gelmeyecek.
+  const remindAt = p.remind && !chosen?.closesLead ? reminderAt(p.remind, Date.now()) : null
+
+  // Lead'in kalıcı geçmişindeki (`Interaction`) karşılığı. Enum değişmedi — yeni bir şema yok. Varsayılan dört
+  // sonuç eski eşlemesini korur; operatörün eklediği sonuç bayraklarından okunur.
+  const DEFAULT_INTERACTION: Record<LeadFollowUpStatus, 'reached' | 'no_answer' | 'callback'> = {
     ongoing: 'reached',
     thinking: 'callback',
     declined: 'reached',
     no_answer: 'no_answer',
   }
-  // Metin BOŞ BIRAKILAMAZ (`logInteraction` reddediyor) — sonucun Türkçesi varsayılan. Resepsiyonun
-  // her aramada bir cümle yazmaya mecbur olması, üç tıkla biten işi yazı işine çevirirdi.
-  const text = p.note.trim() || LEAD_FOLLOW_UP_LABEL[status]
+  const interaction = chosen
+    ? (DEFAULT_INTERACTION[chosen.id as LeadFollowUpStatus] ?? (chosen.closesLead ? 'reached' : chosen.askReminder ? 'callback' : 'reached'))
+    : null
+  // Metin BOŞ BIRAKILAMAZ (`logInteraction` reddediyor) — sonucun adı varsayılan.
+  const text = p.note.trim() || chosen?.label || ''
 
-  // Sonuç SOHBETİN kendisine yazılır: günlük tik belgesi ertesi gün atılır, "düşünmüyor" ise kalıcıdır.
+  // Sonuç SOHBETİN kendisine yazılır: günlük tik belgesi ertesi gün atılır, hatırlatma ve "kapandı" kalıcıdır.
   const key = p.itemId.replace(/^(wa|ig):/, '')
   try {
     const ref = adminDb().doc(`studios/${ctx.studioId}/conversations/${key}`)
@@ -204,35 +225,57 @@ export async function recordLeadCallAction(input: unknown) {
       const uid = ctx.actor.id as string
       const staff = await adminDb().collection('studios').doc(ctx.studioId as string).collection('staff').doc(uid).get()
       const byName = (staff.data()?.displayName as string | undefined)?.trim() || uid
-      const followUp: LeadFollowUp = { status, note: p.note.trim(), at: Date.now(), byName }
+      const followUp: LeadFollowUp = {
+        status: chosen?.id ?? null,
+        label: chosen?.label ?? '',
+        closesLead: chosen?.closesLead ?? false,
+        note: p.note.trim(),
+        at: Date.now(),
+        byName,
+        remindAt,
+      }
       await ref.set({ leadFollowUp: followUp }, { merge: true })
     }
   } catch {
-    /* sohbete yazılamadıysa arama kaydı ve tik yine atılır */
+    /* sohbete yazılamadıysa arama kaydı yine atılır */
   }
 
-  // Lead'i TELEFONDAN buluyoruz: checklist satırı `wa:{phone}` kimliğini taşıyor, lead kimliğini
-  // değil. Lead yoksa (sohbet var, huniye hiç düşmemiş) arama kaydı yazılmaz ama TİK YİNE ATILIR —
-  // resepsiyonun işini, bizim veri modelimizin eksiği yüzünden geri çevirmeyiz.
+  // Lead'i TELEFONDAN buluyoruz: checklist satırı `wa:{phone}` kimliğini taşıyor, lead kimliğini değil.
   try {
     const lead = p.phone ? (await new FirestoreCrmRepository(adminDb()).listLeads(ctx)).find((l) => l.phone === p.phone) : undefined
     if (lead) {
-      await logInteractionAction({ kind: 'call', leadId: lead.id, memberId: null, text, outcome: INTERACTION[status] })
-      // "Düşünmüyor" Satış Hunisi'nde de kayıp: aynı gerçek iki ekranda iki farklı şey söylemesin.
-      if (status === 'declined' && lead.stage !== 'won' && lead.stage !== 'lost') {
+      await logInteractionAction({ kind: 'call', leadId: lead.id, memberId: null, text, outcome: interaction })
+      // Kapatan sonuç Satış Hunisi'nde de kayıp: aynı gerçek iki ekranda iki farklı şey söylemesin.
+      if (chosen?.closesLead && lead.stage !== 'won' && lead.stage !== 'lost') {
         // Not olarak SABİT etiket: `lead.lost` olayının payload'ı notu taşıyor ve olay silinemez (#6) —
         // resepsiyonun serbest metni isim/telefon içerebilir. Gerçek not Interaction'da ve sohbette duruyor.
         await loseLeadAction({ leadId: lead.id, reason: 'not_interested', note: LEAD_FOLLOW_UP_LABEL.declined })
       }
     }
   } catch {
-    /* arama kaydı yazılamadıysa tik yine de atılır — ikisinden hangisinin daha değerli olduğu belli */
+    /* arama kaydı yazılamadıysa sonuç yine sohbette */
   }
 
-  // "Devam ediyor" TİKLENMEZ: tik satırı soğutur, owner ise devam edenin listede kalmasını istiyor. Not
-  // sohbette durduğu için satırın başında görünür.
-  if (status === 'ongoing') return getChecklistDoneAction(p.dayKey)
+  // TİK YOK, kapatan sonuç dışında: tik üç günlük soğuma başlatır ve "yarın hatırlat"ı yutardı. Görünürlüğü
+  // artık hatırlatma tarihi yönetiyor (lead-visibility); hatırlatmasız not satırı her gün listede tutar.
+  if (!chosen?.closesLead) return getChecklistDoneAction(p.dayKey)
   return setChecklistDoneAction({ dayKey: p.dayKey, items: [{ id: p.itemId, kind: 'hot_lead' }], done: true, note: text })
+}
+
+/** Pano penceresi: sonuç listesi ve "Düzenle" bağlantısının görünüp görünmeyeceği (ayarlar yalnızca sahibe açık). */
+export async function getLeadOutcomesAction(): Promise<{ outcomes: readonly LeadOutcome[]; canEdit: boolean }> {
+  const ctx = await requireTenantContext(OPS)
+  return { outcomes: await loadLeadOutcomes(ctx.studioId as string), canEdit: ctx.role === 'owner' }
+}
+
+export async function saveLeadOutcomesAction(input: unknown): Promise<readonly LeadOutcome[]> {
+  const list = LeadOutcomeListSchema.parse(input)
+  const ctx = await requireTenantContext(['owner', 'platform_admin'] as const)
+  await leadOutcomesDoc(ctx.studioId as string).set(
+    { outcomes: list, updatedAt: FieldValue.serverTimestamp(), updatedBy: ctx.actor.id },
+    { merge: false },
+  )
+  return list
 }
 
 // ── TAKİP NOTU (owner, 2026-09-18) ──────────────────────────────────────────────────────────

@@ -3,7 +3,7 @@ import { FirestoreCrmRepository, type TenantContext } from '@studio/core'
 import { loadNotCustomerKeys } from './conversation-exclusions'
 import { adminDb } from './firebase-admin'
 import type { AdvisorItem } from './advisor-query'
-import { LEAD_FOLLOW_UP_LABEL, leadHiddenReason, type LeadFollowUp } from '@/lib/lead-visibility'
+import { followUpLabel, leadHiddenReason, type LeadFollowUp } from '@/lib/lead-visibility'
 
 // WHATSAPP LEAD'LERİ, PANODA (owner, 2026-09-01'de yeniden yazıldı).
 //
@@ -117,7 +117,7 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
     // Seçilen sonuç ve notu satırın altında: "Devam ediyor — cumartesi gelecek". `detail`e YAZILMAZ: detail AI
     // anlatıcısına gider ve resepsiyonun serbest notu isim/telefon taşıyabilir (#6 ruhu — PII LLM'e gitmez).
     const takipNotu = takip
-      ? { text: `${LEAD_FOLLOW_UP_LABEL[takip.status]}${takip.note ? ` — ${takip.note}` : ''}`, byName: takip.byName ?? '', at: takip.at }
+      ? { text: [followUpLabel(takip), takip.note].filter(Boolean).join(' — '), byName: takip.byName ?? '', at: takip.at }
       : null
 
     rows.push({

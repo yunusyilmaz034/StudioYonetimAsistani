@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { humanRepliedSinceUser, lastUserAtOf, leadHiddenReason, THINKING_DAYS } from './lead-visibility'
+import { humanRepliedSinceUser, lastUserAtOf, leadHiddenReason, reminderAt, THINKING_DAYS } from './lead-visibility'
 
 const GUN = 86_400_000
 const NOW = Date.parse('2026-12-17T12:00:00+03:00')
@@ -51,5 +51,44 @@ describe('lead visibility (owner, 2026-12-17)', () => {
     const msgs = [u(NOW - 2 * GUN)]
     expect(leadHiddenReason({ messages: msgs, leadFollowUp: { status: 'ongoing', note: 'x', at: NOW - GUN } }, NOW)).toBeNull()
     expect(leadHiddenReason({ messages: msgs, leadFollowUp: { status: 'no_answer', note: '', at: NOW - GUN } }, NOW)).toBeNull()
+  })
+})
+
+describe('hatırlatma (owner, 2026-12-23)', () => {
+  const NOW2 = Date.parse('2026-12-23T12:38:00+03:00')
+  it('seçenek → stüdyo gününün 00:00ı', () => {
+    expect(reminderAt('tomorrow', NOW2)).toBe(Date.parse('2026-12-24T00:00:00+03:00'))
+    expect(reminderAt('3d', NOW2)).toBe(Date.parse('2026-12-26T00:00:00+03:00'))
+    expect(reminderAt('1w', NOW2)).toBe(Date.parse('2026-12-30T00:00:00+03:00'))
+    expect(reminderAt('2w', NOW2)).toBe(Date.parse('2027-01-06T00:00:00+03:00'))
+    expect(reminderAt('1m', NOW2)).toBe(Date.parse('2027-01-23T00:00:00+03:00'))
+  })
+  it('gece yarısından sonra (UTC hâlâ önceki gün) yarın = İstanbul yarını', () => {
+    expect(reminderAt('tomorrow', Date.parse('2026-12-23T01:30:00+03:00'))).toBe(Date.parse('2026-12-24T00:00:00+03:00'))
+  })
+  it('1 ay: ayın sonu taşmaz (31 Ocak → 28 Şubat)', () => {
+    expect(reminderAt('1m', Date.parse('2027-01-31T10:00:00+03:00'))).toBe(Date.parse('2027-02-28T00:00:00+03:00'))
+  })
+  it('hatırlatma gününe kadar susar, o gün döner — cevap vermiş olsak bile', () => {
+    const f = { status: 'ongoing', note: 'x', at: NOW2 - GUN, remindAt: NOW2 + GUN }
+    const c = { status: 'human', humanRepliedAt: NOW2 - GUN, messages: [u(NOW2 - 2 * GUN), a(NOW2 - GUN)], leadFollowUp: f }
+    expect(leadHiddenReason(c, NOW2)).toBe('reminder')
+    expect(leadHiddenReason(c, NOW2 + GUN)).toBeNull()
+  })
+  it('hatırlatma beklerken kişi yazarsa hemen döner', () => {
+    const f = { status: 'thinking', note: '', at: NOW2 - GUN, remindAt: NOW2 + 7 * GUN }
+    expect(leadHiddenReason({ messages: [u(NOW2 - 1000)], leadFollowUp: f }, NOW2)).toBeNull()
+  })
+  it('sadece not, hatırlatma yok → görünür (her gün)', () => {
+    const f = { status: null, note: 'aradım', at: NOW2 - GUN, remindAt: null }
+    expect(leadHiddenReason({ messages: [u(NOW2 - 2 * GUN)], leadFollowUp: f }, NOW2)).toBeNull()
+  })
+  it('kapatan özel sonuç → kalıcı düşer', () => {
+    const f = { status: 'o_baska', closesLead: true, note: '', at: NOW2 - GUN, remindAt: null }
+    expect(leadHiddenReason({ messages: [u(NOW2 - 2 * GUN)], leadFollowUp: f }, NOW2)).toBe('declined')
+  })
+  it('eski "düşünecek" kaydı (remindAt alanı yok) 7 gün kuralıyla kalır', () => {
+    const f = { status: 'thinking', note: '', at: NOW2 - 2 * GUN }
+    expect(leadHiddenReason({ messages: [u(NOW2 - 3 * GUN)], leadFollowUp: f }, NOW2)).toBe('thinking')
   })
 })

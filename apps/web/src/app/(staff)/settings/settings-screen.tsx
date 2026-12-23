@@ -15,6 +15,7 @@ import { Section } from '@/components/ui/section'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
+import { LeadOutcomesPanel } from './lead-outcomes-panel'
 import { DefinitionsPanel } from './definitions-panel'
 import { MobilePanel } from './mobile-panel'
 import { AiSettingsPanel } from './ai-settings-panel'
@@ -827,6 +828,7 @@ export function SettingsScreen({
         <TabsContent value="tanimlar" className="space-y-6">
           {/* Ders türleri · salonlar · kasalar · oda notları — they save themselves. */}
           <DefinitionsPanel branchId={branchId} canManage={canManage} />
+          <LeadOutcomesPanel canEdit={canManage} />
         </TabsContent>
 
         <TabsContent value="mobil" className="space-y-6">

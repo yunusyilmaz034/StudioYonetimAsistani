@@ -12,6 +12,7 @@ import type { AdvisorItem } from '@/server/advisor-query'
 import type { DailyChecklist as AiBriefing } from '@/server/ai/anthropic'
 import {
   getChecklistDoneAction,
+  getLeadOutcomesAction,
   recordLeadCallAction,
   setChecklistDoneAction,
   setFollowUpAction,
@@ -20,15 +21,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { LEAD_FOLLOW_UP_LABEL, THINKING_DAYS, type LeadFollowUpStatus } from '@/lib/lead-visibility'
-
-const LEAD_OUTCOMES: readonly LeadFollowUpStatus[] = ['ongoing', 'thinking', 'declined', 'no_answer']
-const LEAD_OUTCOME_HINT: Readonly<Record<LeadFollowUpStatus, string>> = {
-  ongoing: 'Listede kalır, notu satırda görünür.',
-  thinking: `${THINKING_DAYS} gün listeye gelmez; o arada yazarsa hemen gelir.`,
-  declined: 'Bir daha gelmez; Satış Hunisi’nde kaybedildi olur. Yeniden yazarsa gelir.',
-  no_answer: 'Birkaç gün sonra yeniden listeye gelir.',
-}
+import { REMINDER_OPTIONS, type LeadOutcome, type ReminderOption } from '@/lib/lead-visibility'
 import { isStaleDeployment, STALE_DEPLOYMENT_MESSAGE } from '@/lib/stale-deployment'
 
 interface Row {
@@ -65,11 +58,15 @@ const GROUP_TITLE: Record<string, (n: number) => string> = {
   low_credit: (n) => `${n} üyenin ders hakkı azaldı`,
   dormant_member: (n) => `${n} üye uzaklaşıyor · bir arayın`,
   hot_lead: (n) => `${n} WhatsApp lead'i · dönüş yapın`,
+  // Instagram lead'leri ayrı başlık (owner, 2026-12-23: *"wp ile instagram ayrı lead olarak ayrı başlıklardan"*).
+  hot_lead_ig: (n) => `${n} Instagram lead'i · dönüş yapın`,
   awaiting_us: (n) => `${n} kişi bizden dönüş bekliyor · söz verildi`,
   ig_complaint: (n) => `${n} olumsuz Instagram yorumu · cevap bekliyor`,
   ig_comment: (n) => `${n} Instagram yorumu cevap bekliyor`,
   online_payment: (n) => `${n} sanal POS tahsilatı · bugün karttan geldi`,
 }
+/** Grup anahtarı: tür, ama lead'ler kanala göre ikiye ayrılır. Satırın `kind`'ı değişmez (tik, soğuma ona bakar). */
+const groupKeyOf = (r: Row) => (r.kind === 'hot_lead' && r.id.startsWith('ig:') ? 'hot_lead_ig' : r.kind)
 const groupTitle = (kind: string, n: number) => (GROUP_TITLE[kind] ?? ((x: number) => `${x} iş`))(n)
 const SEV_RANK: Record<InsightSeverity, number> = { urgent: 3, attention: 2, info: 1 }
 const maxSeverity = (rows: readonly Row[]): InsightSeverity =>
@@ -235,11 +232,12 @@ export function DailyChecklist({ items, snoozedCount = 0 }: { items: readonly Ad
   const order: string[] = []
   const groups = new Map<string, Row[]>()
   for (const r of rows) {
-    const g = groups.get(r.kind)
+    const k = groupKeyOf(r)
+    const g = groups.get(k)
     if (g) g.push(r)
     else {
-      groups.set(r.kind, [r])
-      order.push(r.kind)
+      groups.set(k, [r])
+      order.push(k)
     }
   }
 
@@ -555,12 +553,37 @@ function LeadCallDialog({
   // Satır kimliği `wa:{telefon}` — lead kimliği burada yok, sunucu telefondan buluyor.
   const phone = row.id.startsWith('wa:') ? row.id.slice(3) : ''
 
-  const [outcome, setOutcome] = useState<LeadFollowUpStatus>('ongoing')
+  // Sonuçlar AYAR (owner, 2026-12-23) — pencere açılınca okunur. Seçmek zorunlu değil: yalnızca not da kaydedilir.
+  const [outcomes, setOutcomes] = useState<readonly LeadOutcome[] | null>(null)
+  const [canEdit, setCanEdit] = useState(false)
+  const [outcomeId, setOutcomeId] = useState<string>(NONE)
+  const [remind, setRemind] = useState<ReminderOption | typeof NONE>(NONE)
+  useEffect(() => {
+    getLeadOutcomesAction()
+      .then((r) => {
+        setOutcomes(r.outcomes)
+        setCanEdit(r.canEdit)
+      })
+      .catch(() => setOutcomes([]))
+  }, [])
+
+  const chosen = outcomes?.find((o) => o.id === outcomeId) ?? null
+  const askReminder = !chosen?.closesLead
+  const reminderRequired = chosen?.askReminder === true
+  const missing = !chosen && !note.trim() ? 'Bir sonuç seçin ya da not yazın.' : reminderRequired && remind === NONE ? 'Hatırlatma tarihi seçin.' : null
 
   async function kaydet() {
+    if (missing) return
     setBusy(true)
     try {
-      const entries = await recordLeadCallAction({ dayKey, itemId: row.id, phone, outcome, note })
+      const entries = await recordLeadCallAction({
+        dayKey,
+        itemId: row.id,
+        phone,
+        outcome: chosen?.id ?? null,
+        note,
+        remind: askReminder && remind !== NONE ? remind : null,
+      })
       toast.success('Kaydedildi.')
       onDone(entries)
     } catch (e) {
@@ -568,6 +591,12 @@ function LeadCallDialog({
       setBusy(false)
     }
   }
+
+  const hint = chosen?.closesLead
+    ? 'Bir daha gelmez; Satış Hunisi’nde kaybedildi olur. Yeniden yazarsa gelir.'
+    : remind !== NONE
+      ? `${REMINDER_OPTIONS.find((o) => o.id === remind)?.label ?? ''} sabah notuyla listeye döner; o arada yazarsa hemen gelir.`
+      : 'Hatırlatma seçilmezse her gün listede kalır, notu satırda görünür.'
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -578,24 +607,31 @@ function LeadCallDialog({
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium">Ne dedi?</label>
-          <Select value={outcome} onValueChange={(v) => setOutcome((v as LeadFollowUpStatus | null) ?? 'ongoing')}>
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-medium">Ne dedi? (isteğe bağlı)</label>
+            {canEdit ? (
+              <Link href="/settings?tab=tanimlar#lead-sonuclari" className="text-xs font-medium text-primary hover:underline">
+                Düzenle
+              </Link>
+            ) : null}
+          </div>
+          <Select value={outcomeId} onValueChange={(v) => setOutcomeId((v as string | null) ?? NONE)}>
             <SelectTrigger className="w-full">
-              <SelectValue>{LEAD_FOLLOW_UP_LABEL[outcome]}</SelectValue>
+              <SelectValue>{chosen?.label ?? (outcomes ? '— seçilmedi —' : 'Yükleniyor…')}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {LEAD_OUTCOMES.map((o) => (
-                <SelectItem key={o} value={o}>
-                  {LEAD_FOLLOW_UP_LABEL[o]}
+              <SelectItem value={NONE}>— seçilmedi —</SelectItem>
+              {(outcomes ?? []).map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">{LEAD_OUTCOME_HINT[outcome]}</p>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium">Not (isteğe bağlı)</label>
+          <label className="text-sm font-medium">Not{chosen ? ' (isteğe bağlı)' : ''}</label>
           <Input
             autoFocus
             value={note}
@@ -604,9 +640,32 @@ function LeadCallDialog({
           />
         </div>
 
-        <Button disabled={busy} onClick={() => void kaydet()}>
+        {askReminder ? (
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium">Bana hatırlat{reminderRequired ? '' : ' (isteğe bağlı)'}</label>
+            <div className="flex flex-wrap gap-1.5">
+              {REMINDER_OPTIONS.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => setRemind(remind === o.id ? NONE : o.id)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    remind === o.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'
+                  }`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <p className="text-xs text-muted-foreground">{hint}</p>
+
+        <Button disabled={busy || missing !== null || outcomes === null} onClick={() => void kaydet()}>
           Kaydet
         </Button>
+        {missing && (chosen || note.trim()) ? <p className="text-xs text-warning">{missing}</p> : null}
         <p className="text-xs text-muted-foreground">
           Sohbetten cevap verdiyseniz satır kendiliğinden düşer; kişi yeniden yazarsa geri gelir.
         </p>
@@ -614,3 +673,6 @@ function LeadCallDialog({
     </Dialog>
   )
 }
+
+/** Select'te "seçilmedi" değeri — boş dize Select'te değer sayılmıyor. */
+const NONE = '__none__'

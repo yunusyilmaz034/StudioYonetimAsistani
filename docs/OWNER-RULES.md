@@ -2748,3 +2748,17 @@ Owner: *"burada dönüş yaptıysak buraya gelmesin … düşünecek, dönecek v
   7 gün gelmez, sonra notuyla gelir · Düşünmüyor → bir daha gelmez, Satış Hunisi'nde lead `lost/not_interested` ·
   Aradım, açmadı → eski soğuma. Seçimden sonra kişi yazarsa seçim eskir, satır gelir.
 - Sonuç sohbet belgesinde (`conversations/{key}.leadFollowUp`) durur; günlük tik belgesi gibi atılmaz.
+
+**OR-146 · Lead sonuçları ayardır; hatırlatma tarihi satırın görünürlüğünü yönetir; WhatsApp ve Instagram ayrı başlık.** (2026-12-23)
+Owner: *"bana bunu hatırlat seçeneği olsun… yarın, 3 gün, 1 hafta, 2 hafta, 1 ay… ne dedi'yi seçmeden sadece not ekleyerek de
+kaydedebilsin… ne dedi kısmını özelleştirebilsin, ayarlarda… devam ediyor, düşünüyor ve aradım açmadı'da mutlaka hatırlatma
+sorulsun, düşünmüyor'da sorulmasın… operatör kendi istediği gibi özelleştirsin"*. OR-145'i genişletir.
+- **Sonuç listesi veri:** `settings/leadOutcomes` (Ayarlar → Tanımlar → Lead sonuçları; sahip düzenler, resepsiyon kullanır).
+  Her sonuç: ad · `askReminder` (hatırlatma zorunlu) · `closesLead` (bir daha gelmez + Satış Hunisi'nde `lost/not_interested`).
+  Varsayılan: Devam ediyor / Düşünecek, dönecek / Aradım, açmadı → hatırlatma zorunlu; Düşünmüyor → kapatır, hatırlatma sorulmaz.
+- **Sonuç seçmek zorunlu değil:** yalnızca not da kaydedilir; o zaman hatırlatma isteğe bağlı.
+- **Hatırlatma** (Yarın · 3 gün · 1 hafta · 2 hafta · 1 ay) satırı o günün 00:00'ına (İstanbul) kadar susturur; o gün "cevap verdik"
+  kuralı onu yeniden susturamaz. Hatırlatma yoksa satır her gün listede kalır. Kişi yeniden yazarsa her durumda hemen gelir.
+- Lead satırı artık **tiklenmez** (kapatan sonuç hariç): tikin 3 günlük soğuması "yarın hatırlat"ı yutardı. Eski "düşünecek → 7 gün"
+  yalnızca `remindAt` alanı olmayan eski kayıtlarda.
+- Panoda **"N WhatsApp lead'i"** ve **"N Instagram lead'i"** iki ayrı başlık (satırın `kind`'ı aynı: `hot_lead`; ayrım `ig:` önekinden).
