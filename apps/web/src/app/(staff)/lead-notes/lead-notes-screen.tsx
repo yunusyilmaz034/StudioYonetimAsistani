@@ -145,7 +145,7 @@ export function LeadNotesScreen() {
   const rangeId = RANGES.find((r) => to === today && from === istDay(Date.now() - r.days * DAY))?.id ?? 'custom'
 
   return (
-    <div className="space-y-5">
+    <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Lead Notları"
         description="Panodaki “Lead sonucu” kayıtlarının tamamı — kim, ne zaman, ne dedi, ne zaman hatırlatılacak."
@@ -301,6 +301,6 @@ export function LeadNotesScreen() {
           }}
         />
       ) : null}
-    </div>
+    </main>
   )
 }
