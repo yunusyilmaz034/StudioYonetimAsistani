@@ -89,6 +89,9 @@ service cloud.firestore {
           // içinde o kişi hakkında stüdyonun kendi değerlendirmesi olur — masanın yazdığı, müşterinin
           // görmediği bir cümle. Panel bunu Server Action üzerinden okur.
           'conversationNotes',
+          // 2026-12-23 — lead notlarının geçmişi (Lead Notları sayfası): masanın kişi hakkında yazdığı serbest metin,
+          // conversationNotes ile aynı tür. Panel Server Action üzerinden okur.
+          'leadNotes',
           // PF-37 — payment links + unattributed PAYTR collections (buyer PII). Server-only; the
           // staff app reads them through Server Actions on the Admin SDK, never the client SDK.
           'paytrLinks', 'paytrCollections',
