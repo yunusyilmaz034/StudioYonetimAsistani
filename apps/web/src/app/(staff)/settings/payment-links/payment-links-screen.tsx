@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeftIcon, CopyIcon, LinkIcon, Loader2Icon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { ArrowLeftIcon, BotIcon, CopyIcon, LinkIcon, Loader2Icon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ import { domainErrorMessage } from '@/lib/domain-error'
 import {
   createPaymentLinkAction,
   deactivatePaymentLinkAction,
+  setPaymentLinkAiAllowedAction,
   type PaymentLinkRow,
 } from '@/server/actions/payment-links'
 
@@ -66,6 +67,22 @@ export function PaymentLinksScreen({
       }
     } catch {
       toast.error('Link oluşturulamadı.')
+    }
+    setBusy(false)
+  }
+
+  async function setAi(linkId: string, allowed: boolean) {
+    setBusy(true)
+    try {
+      const res = await setPaymentLinkAiAllowedAction({ linkId, allowed })
+      if (res.ok) {
+        toast.success(allowed ? 'AI bu linki müşteriye kendisi gönderebilir.' : 'AI bu linki artık göndermeyecek.')
+        router.refresh()
+      } else {
+        toast.error('Link bulunamadı ya da kapalı.')
+      }
+    } catch {
+      toast.error('İşlem tamamlanamadı.')
     }
     setBusy(false)
   }
@@ -138,7 +155,21 @@ export function PaymentLinksScreen({
                   <p className="truncate text-sm font-medium text-foreground">{l.label}</p>
                   <p className="text-xs text-muted-foreground tabular-nums">
                     {tl(l.amountKurus)} · {l.maxInstallments === 1 ? 'tek çekim' : `${l.maxInstallments} taksit`}
+                    {l.aiAllowed ? ' · AI gönderiyor' : ''}
                   </p>
+                  {canManage ? (
+                    <label className="mt-1.5 flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        checked={l.aiAllowed}
+                        disabled={busy}
+                        onChange={(e) => void setAi(l.id, e.target.checked)}
+                      />
+                      <BotIcon className="size-3.5" />
+                      AI gönderebilir — müşteri bu paketi istediğinde WhatsApp asistanı linki kendisi atar
+                    </label>
+                  ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <Button variant="outline" size="sm" onClick={() => void copy(l.id)}>

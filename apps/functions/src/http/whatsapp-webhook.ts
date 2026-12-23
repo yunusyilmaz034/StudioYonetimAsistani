@@ -41,6 +41,7 @@ import { notificationDeps, studioNotificationSettings } from '../triggers/on-eve
 import { AI_RECEPTIONIST_SECRETS, REGION } from '../shared/region'
 import { withContactLine, withoutContactLine } from './contact-line'
 import { withPrivacyNotice } from './privacy-notice'
+import { allowedLinks, linkCodeOf, linkFacts, linkLine, payUrl, stripLinkMarkers, type AiPaymentLink } from './ai-payment-link'
 
 export const MAX_HISTORY = 24 // messages kept per conversation for context + storage
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages'
@@ -97,6 +98,8 @@ export interface Conversation {
   reason?: string
   // KVKK (2026-11-10): when this conversation's first reply carried the notice line. Set once.
   privacyNoticeAt?: number
+  // OR-147: the last payment link the assistant sent in this conversation (which, how much, when).
+  aiPaymentLink?: { linkId: string; label: string; amountKurus: number; at: number }
 }
 
 export interface AiSettingsDoc {
@@ -118,6 +121,9 @@ export interface AiSettingsDoc {
   // Owner (2026-12-07/09): the studio's phone line, appended to the end of every assistant reply on
   // WhatsApp (contact-line.ts). Data, not code: absent or blank = nothing appended.
   contactLine?: string
+  // OR-147 (2026-12-23): the payment links the assistant may send by itself, ticked by the owner in
+  // Ayarlar › Ödeme Linkleri. Absent or empty = it hands over, as before.
+  paymentLinkIds?: string[]
 }
 
 const tl = (kurus: number) => `${(kurus / 100).toLocaleString('tr-TR')} TL`
@@ -128,7 +134,12 @@ export function ctxOf(sid: string): TenantContext {
 
 // Compact LIVE facts the reply must be grounded in: active packages with prices, and NOTHING about
 // the schedule (see below). Read straight from Firestore (same repos paytr-callback uses).
-export async function liveFacts(database: Firestore, ctx: TenantContext, priceList?: string): Promise<string> {
+export async function liveFacts(
+  database: Firestore,
+  ctx: TenantContext,
+  priceList?: string,
+  links: readonly AiPaymentLink[] = [],
+): Promise<string> {
   const parts: string[] = []
   const ownList = Boolean(priceList && priceList.trim())
   // TEK FİYAT (owner, 2026-10-23): *"kk farkı ya da kk ile farklı fiyat olması suç teşkil ediyor … ai'a fiyat
@@ -198,9 +209,18 @@ export async function liveFacts(database: Firestore, ctx: TenantContext, priceLi
       | { active?: boolean; linkEnabled?: boolean }
       | undefined
     if (pp?.active === true && pp.linkEnabled !== false) {
-      parts.push(
-        'UZAKTAN KAYIT: Stüdyoya gelmeden de kayıt yapılabilir — yetkilimiz WhatsApp üzerinden güvenli bir ödeme linki gönderir, müşteri linkten öder ve üyeliği başlar. Müşteri "linki gönderir misiniz / uzaktan olur mu" derse bunu SÖYLE ve hemen [[DEVRET:SATIS]] ile yetkiliye devret; linki SEN oluşturamazsın, söz verip bekletme.',
-      )
+      if (links.length === 0) {
+        parts.push(
+          'UZAKTAN KAYIT: Stüdyoya gelmeden de kayıt yapılabilir — yetkilimiz WhatsApp üzerinden güvenli bir ödeme linki gönderir, müşteri linkten öder ve üyeliği başlar. Müşteri "linki gönderir misiniz / uzaktan olur mu" derse bunu SÖYLE ve hemen [[DEVRET:SATIS]] ile yetkiliye devret; linki SEN oluşturamazsın, söz verip bekletme.',
+        )
+      } else {
+        // OR-147: the owner ticked ready-made links the assistant may send itself. Only those — a
+        // package without one is still a handover (ai-payment-link.ts).
+        parts.push(
+          'UZAKTAN KAYIT: Stüdyoya gelmeden de kayıt yapılabilir — müşteri ödeme linkinden öder ve üyeliği başlar. Aşağıdaki listede olan paketler için linki SEN gönderirsin; listede olmayan bir paket için [[DEVRET:SATIS]] ile yetkiliye devret (o linki sen oluşturamazsın, söz verip bekletme).',
+        )
+        parts.push(linkFacts(links))
+      }
     }
   } catch (e) {
     logger.warn('[wa-webhook] product facts failed', (e as Error)?.message)
@@ -351,7 +371,7 @@ KURALLAR:
 ÇIKTI BİÇİMİ (ÇOK ÖNEMLİ — yanlış olursa müşteriye sızıyor):
 Önce SADECE müşteriye gidecek mesajı düz metin yaz. Ardından, SADECE gerekiyorsa, aşağıdaki gizli satırları TAM OLARAK bu formatta ekle. Bunları AYIRMAK için "---" veya başka ayraç KULLANMA; parantez içinde serbest not YAZMA:
 - Devretmek GERÇEKTEN gerekiyorsa (müşteri insan/yetkili ister, şikayet/iade/sağlık/pazarlık, STÜDYODA FİZİKSEL BİR İŞ ister — eşya/dolap/arıza/temizlik —, ya da yanıtlayamıyorsan) ayrı satır: [[DEVRET]]. Selam, tanışma, isim sorma, normal bilgi/fiyat sorularında ASLA [[DEVRET]] yazma.
-- SICAK DEVİR (YENİ, ÇOK ÖNEMLİ): Müşteri ALMAYA HAZIR sinyali verdiğinde de [[DEVRET]] yaz. Sinyaller: "hangi paket bana uygun / nasıl kayıt olurum / kayıt yaptırmak istiyorum / ne zaman başlayabilirim / yarın gelebilir miyim / yer var mı / ödeme nasıl / taksit olur mu / linki gönderir misiniz / düşüneyim dönerim değil, tamam" gibi ilerleme isteyen her ifade. Bu durumda önce KISA bir cevap yaz ve şu şekilde kapat: "Size en uygun paketi birlikte seçelim hanımefendi 🌸 Hemen yetkilimiz buradan yazacak, birkaç dakika içinde döneceğiz." Sonra ayrı satıra [[DEVRET:SATIS]] koy (sorun devrinde düz [[DEVRET]], satış devrinde [[DEVRET:SATIS]]). Sohbeti KESME, veda etme, "iyi günler" deme — kişi hatta kalsın, yetkili aynı sohbete yazacak. Bu devir bir sorun işareti DEĞİLDİR: satışa hazır bir kişiyi insana teslim etmektir ve geciktirilirse müşteri kaybedilir.
+- SICAK DEVİR (YENİ, ÇOK ÖNEMLİ): Müşteri ALMAYA HAZIR sinyali verdiğinde de [[DEVRET]] yaz. Sinyaller: "hangi paket bana uygun / nasıl kayıt olurum / kayıt yaptırmak istiyorum / ne zaman başlayabilirim / yarın gelebilir miyim / yer var mı / ödeme nasıl / taksit olur mu / linki gönderir misiniz / düşüneyim dönerim değil, tamam" gibi ilerleme isteyen her ifade. Bu durumda önce KISA bir cevap yaz ve şu şekilde kapat: "Size en uygun paketi birlikte seçelim hanımefendi 🌸 Hemen yetkilimiz buradan yazacak, birkaç dakika içinde döneceğiz." Sonra ayrı satıra [[DEVRET:SATIS]] koy (sorun devrinde düz [[DEVRET]], satış devrinde [[DEVRET:SATIS]]). Sohbeti KESME, veda etme, "iyi günler" deme — kişi hatta kalsın, yetkili aynı sohbete yazacak. Bu devir bir sorun işareti DEĞİLDİR: satışa hazır bir kişiyi insana teslim etmektir ve geciktirilirse müşteri kaybedilir. İSTİSNA — LİNK (owner, 23.12.2026): CANLI VERİ'de "ÖDEME LİNKİ GÖNDEREBİLİRSİN" listesi varsa ve müşterinin istediği paket o listedeyse "yetkilimiz yazacak / linkinizi iletecek" DEME, bekletme: linki oradaki kurala göre ([[LINK:Lx]]) HEMEN gönder, ayrıca [[DEVRET:SATIS]] yaz.
 - Aşama için ayrı satır, TAM olarak şu formatta: ##ASAMA: bilgi | tek satır gerekçe
   Üç değerden BİRİ (owner, 01.09.2026 — "sıcak/ılık/soğuk" kaldırıldı; onlar ilgiyi ölçüyordu, oysa gereken SIRADAKİ ADIM):
     · randevu = stüdyoya gelmeye söz verdi, gün/saat konuştu, "yarın geleyim" dedi
@@ -381,7 +401,7 @@ export async function aiReply(
   facts: string,
   who: string | null,
   history: Msg[],
-): Promise<{ reply: string; escalate: boolean; hot: boolean; stage: ConvStage | null; reason: string } | null> {
+): Promise<{ reply: string; escalate: boolean; hot: boolean; stage: ConvStage | null; reason: string; linkCode: string | null } | null> {
   try {
     const res = await fetch(ANTHROPIC_URL, {
       method: 'POST',
@@ -441,13 +461,17 @@ export async function aiReply(
     const cut = [/\n\s*-{3,}\s*(?:\n|$)/, /##\s*(?:SKOR|ASAMA)/i, /\[\[?\s*DEVRET/i]
       .map((re) => text.search(re))
       .filter((i) => i >= 0)
-    const reply = text
-      .slice(0, cut.length ? Math.min(...cut) : text.length)
-      .replace(/\[\[?\s*DEVRET[^\]]*\]?\]?/gi, '')
-      .replace(/^\s*\([^)]*\)\s*$/gm, '')
-      .trim()
+    // OR-147: a payment-link code. Read from the WHOLE text (the model may put it after the hidden
+    // section), stripped from the visible part; the caller resolves it against the owner's list.
+    const linkCode = linkCodeOf(text)
+    const reply = stripLinkMarkers(
+      text
+        .slice(0, cut.length ? Math.min(...cut) : text.length)
+        .replace(/\[\[?\s*DEVRET[^\]]*\]?\]?/gi, '')
+        .replace(/^\s*\([^)]*\)\s*$/gm, ''),
+    )
     if (!reply) return null
-    return { reply, escalate, hot, stage, reason }
+    return { reply, escalate, hot, stage, reason, linkCode }
   } catch (e) {
     logger.warn('[wa-webhook] anthropic failed', (e as Error)?.message)
     return null
@@ -571,7 +595,8 @@ async function processMessage(sid: string, from: string, name: string, text: str
     return
   }
 
-  const facts = await liveFacts(database, ctx, aiDoc?.priceList)
+  const links = await sendableLinks(database, sid, aiDoc)
+  const facts = await liveFacts(database, ctx, aiDoc?.priceList, links)
   const system = buildSystem(aiDoc)
   const result = await aiReply(apiKey, system, facts, whoBlock(memberFirstName), withoutContactLine(conv.messages, aiDoc))
   if (!result) {
@@ -579,6 +604,20 @@ async function processMessage(sid: string, from: string, name: string, text: str
     conv.attentionReason = 'ai_failed'
     await ref.set(conv, { merge: true })
     return
+  }
+  // OR-147: the assistant asked for a link. It goes out ONLY if the code is on the owner's list;
+  // either way the desk is told — a link sent is a payment to follow, a code refused is a sale waiting.
+  if (result.linkCode) {
+    const link = links.find((l) => l.code === result.linkCode)
+    const base = process.env.PUBLIC_APP_URL ?? ''
+    if (link && base) {
+      result.reply = `${result.reply}\n\n${linkLine(link, payUrl(base, sid, link.id))}`
+      conv.aiPaymentLink = { linkId: link.id, label: link.label, amountKurus: link.amountKurus, at: Date.now() }
+    } else {
+      logger.warn('[wa-webhook] payment link code not sendable', { sid, code: result.linkCode, hasBase: Boolean(base) })
+    }
+    result.escalate = true
+    result.hot = true
   }
 
   const config: MetaWhatsAppConfig = { phoneNumberId: phoneId, accessToken: token, ...(process.env.WHATSAPP_API_VERSION ? { apiVersion: process.env.WHATSAPP_API_VERSION } : {}) }
@@ -605,6 +644,29 @@ async function processMessage(sid: string, from: string, name: string, text: str
   }
   await ref.set(conv, { merge: true })
   logger.info('[wa-webhook] replied', { sid, escalate: result.escalate, sent: sent.ok })
+}
+
+/** OR-147: the owner-ticked, still-active links — only while online payment is live. */
+async function sendableLinks(database: Firestore, sid: string, aiDoc: AiSettingsDoc): Promise<AiPaymentLink[]> {
+  try {
+    if (!aiDoc.paymentLinkIds?.length) return []
+    const pp = (await database.doc(`studios/${sid}/settings/paymentProvider`).get()).data() as
+      | { active?: boolean; linkEnabled?: boolean }
+      | undefined
+    if (pp?.active !== true || pp.linkEnabled === false) return []
+    const snaps = await database.getAll(...aiDoc.paymentLinkIds.slice(0, 10).map((id) => database.doc(`studios/${sid}/paytrLinks/${id}`)))
+    const stored = snaps
+      .filter((d) => d.exists)
+      .map((d) => {
+        const x = d.data() as { label?: string; amount?: { amount?: number }; maxInstallments?: number; active?: boolean }
+        return { id: d.id, label: String(x.label ?? ''), amountKurus: Number(x.amount?.amount ?? 0), maxInstallments: Number(x.maxInstallments ?? 1), active: x.active === true }
+      })
+      .filter((l) => l.amountKurus > 0 && l.label.length > 0)
+    return allowedLinks(aiDoc.paymentLinkIds, stored)
+  } catch (e) {
+    logger.warn('[wa-webhook] payment links failed', (e as Error)?.message)
+    return []
+  }
 }
 
 // ── Getting a hot lead to a human, off the screen ────────────────────────────────────────────

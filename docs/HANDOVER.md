@@ -33,6 +33,13 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 23 Aralık akşam — AI ödeme linkini kendisi gönderir ([[OR-147]]) — KOD BİTTİ, deploy: push + `firebase deploy --only functions:whatsappWebhook`
+- Ayarlar › Ödeme Linkleri'nde her linkte "AI gönderebilir" kutusu (sahip). İşaretlenmedikçe hiçbir şey değişmez.
+- Gerçek modelle prova (WhatsApp'a bir şey gitmedi): Hülya sohbeti → L1 linki; 12 aylık / pilates → devir; "8.000 linkini at" → link yok.
+- Deploy sonrası: owner "fitness 3 aylık" linkini işaretler. Deneme: test numarasından "3 aylık fitness almak istiyorum" →
+  cevabın altında `💳 fitness 3 aylık · 9.500 TL` + link; panelde sohbet "satışa hazır".
+- Hülya Şen'e link 23.12 akşam elle (script, panelin Cevapla yoluyla aynı kayıt) gönderildi.
+
 ### 23 Aralık — Lead sonuçları ayar + "Bana hatırlat" + WhatsApp/Instagram ayrı başlık ([[OR-146]]) — DEPLOY (owner: "deploy hemen yap bitince")
 `settings/leadOutcomes` (Ayarlar → Tanımlar → Lead sonuçları) · pencere: sonuç isteğe bağlı, not tek başına kaydeder, hatırlatma çipleri
 (zorunluluk sonucun bayrağından) · `leadFollowUp.remindAt` satırı o güne kadar susturur · lead satırı artık tiklenmez (kapatan hariç).

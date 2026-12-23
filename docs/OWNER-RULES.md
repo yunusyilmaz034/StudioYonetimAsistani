@@ -2765,3 +2765,17 @@ sorulsun, düşünmüyor'da sorulmasın… operatör kendi istediği gibi özell
 - **Lead Notları** sayfası (menü → Üyeler; sahip + resepsiyon): bütün notlar tek ekranda; filtreler tarih · kanal (WhatsApp/Instagram) ·
   ne dedi · hatırlatma (bekleyen / zamanı geldi / yok) · yazan · arama; "Yeni not" aynı pencereyi açar. Her kayıt `leadNotes`'a da
   yazılır (sohbetteki `leadFollowUp` yalnızca sonuncusu). 23.12 öncesinden yalnızca kişi başı son not var. Hatırlatma yalnızca kişinin son notunda geçerli.
+
+<a id="or-147"></a>
+**OR-147 · AI, sahibin işaretlediği hazır ödeme linkini müşteri isteyince kendisi gönderir.** (2026-12-23)
+Owner: *"böyle durumlarda hemen üyelik için ödeme linki atsın"*. Hülya Şen 18:30'da "3 aylık paket almak istiyorum"
+dedi; AI "yetkilimiz birkaç dakikada linkinizi iletecek" deyip bekletti.
+- AI **link üretmez, tutar söylemez**. Yalnızca Ayarlar › Ödeme Linkleri'nde **"AI gönderebilir"** işaretli VE aktif
+  linkleri gönderebilir (`settings/ai.paymentLinkIds`, sahip). Model kısa kod yazar (`[[LINK:L1]]`), gerçek URL'yi
+  sunucu ekler; listede olmayan kod hiçbir link çıkarmaz (`apps/functions/src/http/ai-payment-link.ts`).
+- Linkte olmayan paket (pilates, PT, 6/12 aylık…) için eski kural: `[[DEVRET:SATIS]]`.
+- Link gittiğinde de sohbet **sıcak devir** olur (masa bildirimi), çünkü ödeme kasaya "eşleştirilecek tahsilat" olarak
+  düşer ve üyeye resepsiyon bağlar. Gönderilen son link sohbette `aiPaymentLink` alanında.
+- Ödeme sonrası tek cümle: "ödemeniz ulaşınca ekibimiz üyeliğinizi başlatıp size buradan yazacak" — başka vaat yok.
+- Yalnızca WhatsApp. Instagram'da (taslak modu) bu kural yok.
+- 3 Aylık linkinde (9.500 TL, 3 taksit) peşin fiyatına taksit owner tarafından ödeme ekranında doğrulandı (23.12).

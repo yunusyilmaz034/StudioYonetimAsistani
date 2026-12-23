@@ -31,12 +31,21 @@ export interface PaymentLinkRow {
   readonly amountKurus: number
   readonly maxInstallments: number
   readonly createdAt: number
+  /** OR-147: the WhatsApp assistant may send this link by itself. */
+  readonly aiAllowed: boolean
 }
+
+const aiDoc = (sid: string) => adminDb().doc(`studios/${sid}/settings/ai`)
 
 export async function listPaymentLinksAction(): Promise<readonly PaymentLinkRow[]> {
   const ctx = await requireTenantContext(OPS)
-  const links = await new FirestorePaymentLinkRepository(adminDb()).listActive(ctx)
+  const [links, ai] = await Promise.all([
+    new FirestorePaymentLinkRepository(adminDb()).listActive(ctx),
+    aiDoc(ctx.studioId).get(),
+  ])
+  const allowed = new Set((ai.get('paymentLinkIds') as string[] | undefined) ?? [])
   return links.map((l) => ({
+    aiAllowed: allowed.has(l.id),
     id: l.id,
     label: l.label,
     amountKurus: l.amount.amount,
@@ -65,4 +74,22 @@ export async function deactivatePaymentLinkAction(input: unknown) {
   const p = z.object({ linkId: z.string().min(1) }).parse(input)
   const ctx = await requireTenantContext(OWNER)
   return deactivatePaymentLink(deps(), ctx, p.linkId)
+}
+
+// OR-147 (owner, 2026-12-23): which ready-made links the WhatsApp assistant may send without a human.
+// Owner-only, like creating a link: it decides what a customer can be asked to pay without anyone at
+// the desk seeing it first. Stored on the assistant's own settings doc; a retired link drops out on
+// the webhook side because only ACTIVE links are ever offered (ai-payment-link.ts).
+export async function setPaymentLinkAiAllowedAction(input: unknown) {
+  const p = z.object({ linkId: z.string().min(1).max(80), allowed: z.boolean() }).parse(input)
+  const ctx = await requireTenantContext(OWNER)
+  const link = await new FirestorePaymentLinkRepository(adminDb()).get(ctx, p.linkId)
+  if (!link || !link.active) return { ok: false as const }
+  const ref = aiDoc(ctx.studioId)
+  await adminDb().runTransaction(async (tx) => {
+    const current = ((await tx.get(ref)).get('paymentLinkIds') as string[] | undefined) ?? []
+    const next = p.allowed ? [...current.filter((id) => id !== p.linkId), p.linkId] : current.filter((id) => id !== p.linkId)
+    tx.set(ref, { paymentLinkIds: next.slice(0, 10) }, { merge: true })
+  })
+  return { ok: true as const }
 }
