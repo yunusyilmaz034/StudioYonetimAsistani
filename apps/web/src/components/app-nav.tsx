@@ -35,6 +35,7 @@ import {
   GaugeIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  NotebookPenIcon,
   PackageIcon,
   FileTextIcon,
   FileCheckIcon,
@@ -118,6 +119,7 @@ export const GROUPS: readonly NavGroup[] = [
       { href: '/packages', label: 'Paketler', icon: PackageIcon },
       { href: '/crm', label: 'Satış Hunisi', icon: TargetIcon },
       { href: '/conversations', label: 'Sohbetler', icon: MessageCircleIcon },
+      { href: '/lead-notes', label: 'Lead Notları', icon: NotebookPenIcon },
       { href: '/engagement', label: 'Stüdyodan', icon: MegaphoneIcon },
       // IG-2a — the week's Instagram plan (shot cards, captions). Team plans, owner approves.
     ],

@@ -38,6 +38,7 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 (zorunluluk sonucun bayrağından) · `leadFollowUp.remindAt` satırı o güne kadar susturur · lead satırı artık tiklenmez (kapatan hariç).
 Kod: `apps/web/src/lib/lead-visibility.ts` (testli), `server/lead-outcomes.ts`, `actions/checklist.ts`, `daily-checklist.tsx`,
 `settings/lead-outcomes-panel.tsx`.
++ **Lead Notları** sayfası `/lead-notes` (`server/lead-notes.ts`, `studios/{sid}/leadNotes`): tüm notlar, filtreli. Eski notlar sohbetlerdeki son `leadFollowUp`'tan okunuyor (taşıma yok).
 
 ### 17 Aralık 12:05 — Panodaki lead satırı: dönüş yapıldıysa gelmez + sonuç açılır listesi ([[OR-145]]) — CANLI 13:21 (build-2026-12-17-002 = d07c225b %100; instagramWebhook deploy edildi)
 b1be11e3. Canlı veriyle ölçüldü: dönemdeki ~109 lead satırından **26'sı** (23 Instagram, 3 WhatsApp) "cevap verdik" diye

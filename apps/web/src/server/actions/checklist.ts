@@ -23,6 +23,7 @@ import {
   type ReminderOption,
 } from '@/lib/lead-visibility'
 import { leadOutcomesDoc, LeadOutcomeListSchema, loadLeadOutcomes } from '../lead-outcomes'
+import { appendLeadNote, convDisplayName } from '../lead-notes'
 import type { TickedItem } from '../checklist-snooze'
 
 // The dashboard (owner + reception) asks the AI to turn today's deterministic advisor items into a warm,
@@ -221,7 +222,8 @@ export async function recordLeadCallAction(input: unknown) {
   const key = p.itemId.replace(/^(wa|ig):/, '')
   try {
     const ref = adminDb().doc(`studios/${ctx.studioId}/conversations/${key}`)
-    if ((await ref.get()).exists) {
+    const conv = await ref.get()
+    if (conv.exists) {
       const uid = ctx.actor.id as string
       const staff = await adminDb().collection('studios').doc(ctx.studioId as string).collection('staff').doc(uid).get()
       const byName = (staff.data()?.displayName as string | undefined)?.trim() || uid
@@ -235,6 +237,15 @@ export async function recordLeadCallAction(input: unknown) {
         remindAt,
       }
       await ref.set({ leadFollowUp: followUp }, { merge: true })
+      // Geçmişin tamamı — Lead Notları sayfası (owner, 2026-12-23). Sohbetteki alan yalnızca sonuncuyu tutar.
+      const c = conv.data() as Record<string, unknown>
+      await appendLeadNote(ctx.studioId as string, {
+        ...followUp,
+        convKey: key,
+        channel: c.channel === 'instagram' ? 'instagram' : 'whatsapp',
+        name: convDisplayName(key, c),
+        byUid: uid,
+      })
     }
   } catch {
     /* sohbete yazılamadıysa arama kaydı yine atılır */

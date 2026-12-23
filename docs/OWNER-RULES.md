@@ -2762,3 +2762,6 @@ sorulsun, düşünmüyor'da sorulmasın… operatör kendi istediği gibi özell
 - Lead satırı artık **tiklenmez** (kapatan sonuç hariç): tikin 3 günlük soğuması "yarın hatırlat"ı yutardı. Eski "düşünecek → 7 gün"
   yalnızca `remindAt` alanı olmayan eski kayıtlarda.
 - Panoda **"N WhatsApp lead'i"** ve **"N Instagram lead'i"** iki ayrı başlık (satırın `kind`'ı aynı: `hot_lead`; ayrım `ig:` önekinden).
+- **Lead Notları** sayfası (menü → Üyeler; sahip + resepsiyon): bütün notlar tek ekranda; filtreler tarih · kanal (WhatsApp/Instagram) ·
+  ne dedi · hatırlatma (bekleyen / zamanı geldi / yok) · yazan · arama; "Yeni not" aynı pencereyi açar. Her kayıt `leadNotes`'a da
+  yazılır (sohbetteki `leadFollowUp` yalnızca sonuncusu). 23.12 öncesinden yalnızca kişi başı son not var. Hatırlatma yalnızca kişinin son notunda geçerli.

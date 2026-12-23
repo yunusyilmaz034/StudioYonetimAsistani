@@ -537,13 +537,13 @@ function DebtFollowUpDialog({
 //
 // Kalıcı kayıt lead'in `Interaction` geçmişine gidiyor (kind `call` + outcome) — bir hafta sonra
 // satır geri geldiğinde "geçen sefer ne olmuştu" sorusunun cevabı orada.
-function LeadCallDialog({
+export function LeadCallDialog({
   row,
   dayKey,
   onClose,
   onDone,
 }: {
-  row: Row
+  row: Pick<Row, 'id' | 'headline'>
   dayKey: string
   onClose: () => void
   onDone: (entries: readonly { itemId: string; byName: string; note?: string }[]) => void

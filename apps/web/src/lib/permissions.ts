@@ -56,6 +56,7 @@ export type Area =
   | '/ads' // IG-4a — Reklamlar: spend → members → revenue (owner-only, read-only)
   | '/feedback' // Geri Bildirim — in-app bug reports from staff (owner reviews)
   | '/conversations' // Faz 2 — WhatsApp AI receptionist conversations (owner + reception)
+  | '/lead-notes' // Lead Notları — every lead outcome/note the desk wrote, filterable (owner + reception)
   | '/content' // IG-2a — the week's Instagram plan: shot cards + captions (team plans, owner approves)
   | '/ai-report' // Faz 2 — WhatsApp AI receptionist analytics (owner-only)
   | '/patron' // Faz 2 — AI Patron Asistanı: conversational business assistant (owner-only)
@@ -114,6 +115,7 @@ export const PERMISSIONS: Readonly<Record<Area, readonly PrincipalRole[]>> = {
   // Geri Bildirim — staff file in-app bug reports (the "Bildir" button); the owner reviews them here.
   '/feedback': OWNER_ONLY,
   '/conversations': DESK, // reception operates the AI hand-offs; owner monitors all conversations
+  '/lead-notes': DESK, // the desk writes these notes, so the desk reads them (owner, 2026-12-23)
   // IG-2a (owner, 2026-11-03): the team films, so the team sees and edits the plan; APPROVAL is the owner's,
   // enforced in the domain (`decideApprovePost`), not by this gate.
   '/content': DESK_PLUS_TRAINER,
