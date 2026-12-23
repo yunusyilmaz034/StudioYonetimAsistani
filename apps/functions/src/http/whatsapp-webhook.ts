@@ -41,6 +41,7 @@ import { notificationDeps, studioNotificationSettings } from '../triggers/on-eve
 import { AI_RECEPTIONIST_SECRETS, REGION } from '../shared/region'
 import { withContactLine, withoutContactLine } from './contact-line'
 import { withPrivacyNotice } from './privacy-notice'
+import { verifyMetaSignature } from './instagram-parse'
 import { allowedLinks, linkCodeOf, linkFacts, linkLine, payUrl, stripLinkMarkers, type AiPaymentLink } from './ai-payment-link'
 
 export const MAX_HISTORY = 24 // messages kept per conversation for context + storage
@@ -776,7 +777,7 @@ async function resumeAll(sid: string): Promise<{ resumed: number; replied: numbe
   return { resumed, replied, total: convs.size }
 }
 
-export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEPTIONIST_SECRETS] }, async (req, res) => {
+export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEPTIONIST_SECRETS, 'META_APP_SECRET'] }, async (req, res) => {
   const sid = (req.path ?? '').replace(/^\/+/, '').split('/')[0] || 'retro'
 
   // ── POST admin one-shot: hand all conversations back to the AI + answer the waiting ones ──
@@ -798,6 +799,21 @@ export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEP
     res.status(403).send('forbidden')
     return
   }
+
+  // ── POST: Meta's signature (2026-12-23, security review of OR-147) ──
+  //
+  // This endpoint never checked `X-Hub-Signature-256`, unlike the Instagram one: anyone who knows the
+  // URL can invent a customer, spend AI money and make our number write to a stranger. It is checked
+  // now, but OBSERVED before it is ENFORCED: the WhatsApp number may sit under a different Meta app
+  // than Instagram, and a wrong secret here would silently drop every real customer. When the log shows
+  // real messages passing (`signature: true`), set WHATSAPP_REQUIRE_SIGNATURE=1 in the functions .env.
+  const signed = verifyMetaSignature(req.rawBody ?? Buffer.from(''), req.get('x-hub-signature-256'), process.env.META_APP_SECRET ?? '')
+  if (!signed && process.env.WHATSAPP_REQUIRE_SIGNATURE === '1') {
+    logger.warn('[wa-webhook] refused: bad or missing signature', { sid })
+    res.status(401).send('bad signature')
+    return
+  }
+  logger.info('[wa-webhook] POST', { sid, signature: signed, hasHeader: Boolean(req.get('x-hub-signature-256')) })
 
   // ── POST: inbound messages ──
   try {
