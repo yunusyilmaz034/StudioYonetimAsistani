@@ -596,7 +596,7 @@ export function LeadCallDialog({
     ? 'Bir daha gelmez; Satış Hunisi’nde kaybedildi olur. Yeniden yazarsa gelir.'
     : remind !== NONE
       ? `${REMINDER_OPTIONS.find((o) => o.id === remind)?.label ?? ''} sabah notuyla listeye döner; o arada yazarsa hemen gelir.`
-      : 'Hatırlatma seçilmezse her gün listede kalır, notu satırda görünür.'
+      : 'Hatırlatma seçilmezse 3 gün sonra notuyla listeye döner; o arada yazarsa hemen gelir.'
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>

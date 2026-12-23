@@ -202,7 +202,12 @@ export async function recordLeadCallAction(input: unknown) {
   if (!chosen && !p.note) throw new Error('Bir sonuç seçin ya da not yazın.')
   if (chosen?.askReminder && !p.remind) throw new Error('Bu sonuç için hatırlatma tarihi seçin.')
   // Kapatan sonuçta hatırlatma anlamsız: satır bir daha gelmeyecek.
-  const remindAt = p.remind && !chosen?.closesLead ? reminderAt(p.remind, Date.now()) : null
+  //
+  // GEREKSİZ TEKRAR YOK (owner, 2026-12-23: *"bugün ilgilenmen gerekenler bölümü gereksiz tekrar etmesin"*).
+  // Hatırlatma seçilmeden kaydedilen not (ya da hatırlatma sormayan bir sonuç) satırı hiç susturmuyordu: kişi
+  // arandı, not yazıldı, satır ertesi gün ve ondan sonraki her gün aynen duruyordu. Artık o da bir temastır ve
+  // eski tikin kuralını alır: 3 gün sonra, notuyla döner. Karşıdan yeni mesaj gelirse hemen döner (lead-visibility).
+  const remindAt = chosen?.closesLead ? null : reminderAt(p.remind ?? '3d', Date.now())
 
   // Lead'in kalıcı geçmişindeki (`Interaction`) karşılığı. Enum değişmedi — yeni bir şema yok. Varsayılan dört
   // sonuç eski eşlemesini korur; operatörün eklediği sonuç bayraklarından okunur.
