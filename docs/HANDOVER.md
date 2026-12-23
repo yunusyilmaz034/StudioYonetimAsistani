@@ -39,9 +39,10 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - Deploy sonrası: owner "fitness 3 aylık" linkini işaretler. Deneme: test numarasından "3 aylık fitness almak istiyorum" →
   cevabın altında `💳 fitness 3 aylık · 9.500 TL` + link; panelde sohbet "satışa hazır".
 - **Güvenlik (tarama bulgusu, ESKİDEN beri):** `whatsappWebhook` Meta imzasını (`X-Hub-Signature-256`) doğrulamıyordu. Artık
-  `META_APP_SECRET` ile doğruluyor ama yalnızca LOGLUYOR (`[wa-webhook] POST {signature: true|false}`), çünkü WhatsApp numarası
-  Instagram'dan farklı bir Meta uygulamasında olabilir. Deploy sonrası gerçek mesajlarda `signature: true` görülürse
-  `apps/functions/.env.studio-yonetim-prod`'a `WHATSAPP_REQUIRE_SIGNATURE=1` ekle + webhook'u yeniden deploy et (o zaman reddeder).
+  `META_APP_SECRET` ile doğruluyor. İMZASIZ mesaj: AI cevap YOK, dışarı mesaj YOK, lead YOK — yalnızca saklanır ve panelde
+  "cevapsız" düşer (log: `[wa-webhook] unsigned POST`). ⚠️ Deploy'dan hemen sonra test mesajı at: AI cevap vermezse ve log
+  `unsigned POST` diyorsa WhatsApp numarası başka bir Meta uygulamasında demektir → geçici çare `.env`'e
+  `WHATSAPP_SIGNATURE_OBSERVE_ONLY=1` + webhook deploy; kalıcı çare o uygulamanın App secret'ını ayrı secret olarak bağlamak.
 - Hülya Şen'e link 23.12 akşam elle (script, panelin Cevapla yoluyla aynı kayıt) gönderildi.
 
 ### 23 Aralık — Lead sonuçları ayar + "Bana hatırlat" + WhatsApp/Instagram ayrı başlık ([[OR-146]]) — DEPLOY (owner: "deploy hemen yap bitince")

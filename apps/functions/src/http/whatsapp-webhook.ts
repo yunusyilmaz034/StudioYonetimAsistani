@@ -517,7 +517,7 @@ export async function huniyiIlerlet(database: Firestore, ctx: TenantContext, pho
   }
 }
 
-async function processMessage(sid: string, from: string, name: string, text: string, msgId: string, adId: string | null = null): Promise<void> {
+async function processMessage(sid: string, from: string, name: string, text: string, msgId: string, adId: string | null = null, trusted = true): Promise<void> {
   const database = db()
   const ctx = ctxOf(sid)
   // The owners' own chats are not customers: dropped before anything is stored (OR-135).
@@ -540,7 +540,7 @@ async function processMessage(sid: string, from: string, name: string, text: str
   // A MEMBER IS NOT A LEAD (owner, 2026-09-03). She has already bought; putting her in "39 WhatsApp
   // lead'i · dönüş yapın" tells reception to sell to somebody who is mid-package, and it quietly
   // inflates the one number the funnel exists to measure.
-  if (isNew && !memberFirstName) {
+  if (trusted && isNew && !memberFirstName) {
     try {
       const correlationId = newCorrelationId()
       const now = instant(Date.now())
@@ -584,7 +584,7 @@ async function processMessage(sid: string, from: string, name: string, text: str
 
   // AI replies only when: the master switch is ON, the conversation isn't already with a human, and the
   // keys are present. Otherwise the message is just stored + flagged for the desk.
-  if (!active || conv.status === 'human' || !apiKey || !token || !phoneId || !aiDoc) {
+  if (!trusted || !active || conv.status === 'human' || !apiKey || !token || !phoneId || !aiDoc) {
     conv.needsAttention = true
     // SEBEBİ DE YAZ. Burası eskiden yalnızca bayrağı kaldırıyordu, ve `conv` bir önceki turdan
     // okunmuş belge olduğu için ESKİ sebep (ör. 'hot_lead') olduğu gibi kalıyordu: masa, cevapsız
@@ -804,16 +804,14 @@ export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEP
   //
   // This endpoint never checked `X-Hub-Signature-256`, unlike the Instagram one: anyone who knows the
   // URL can invent a customer, spend AI money and make our number write to a stranger. It is checked
-  // now, but OBSERVED before it is ENFORCED: the WhatsApp number may sit under a different Meta app
-  // than Instagram, and a wrong secret here would silently drop every real customer. When the log shows
-  // real messages passing (`signature: true`), set WHATSAPP_REQUIRE_SIGNATURE=1 in the functions .env.
+  // now, and an unsigned message is NOT ACTED ON: no AI reply, no outbound message, no lead. It is not
+  // thrown away either — it is stored and flagged for the desk — because the WhatsApp number may sit
+  // under a different Meta app than Instagram, and a wrong secret must not make real customers vanish:
+  // it makes them show up unanswered in the panel, where somebody sees them. The escape hatch
+  // WHATSAPP_SIGNATURE_OBSERVE_ONLY=1 restores the old behaviour while a secret is being fixed.
   const signed = verifyMetaSignature(req.rawBody ?? Buffer.from(''), req.get('x-hub-signature-256'), process.env.META_APP_SECRET ?? '')
-  if (!signed && process.env.WHATSAPP_REQUIRE_SIGNATURE === '1') {
-    logger.warn('[wa-webhook] refused: bad or missing signature', { sid })
-    res.status(401).send('bad signature')
-    return
-  }
-  logger.info('[wa-webhook] POST', { sid, signature: signed, hasHeader: Boolean(req.get('x-hub-signature-256')) })
+  const trusted = signed || process.env.WHATSAPP_SIGNATURE_OBSERVE_ONLY === '1'
+  if (!signed) logger.warn('[wa-webhook] unsigned POST', { sid, trusted, hasHeader: Boolean(req.get('x-hub-signature-256')) })
 
   // ── POST: inbound messages ──
   try {
@@ -827,7 +825,7 @@ export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEP
         for (const c of value.contacts ?? []) if (c.wa_id) nameByWa.set(c.wa_id, c.profile?.name ?? '')
         for (const m of value.messages ?? []) {
           if (m.type !== 'text' || !m.from || !m.id || !m.text?.body) continue
-          await processMessage(sid, m.from, nameByWa.get(m.from) ?? '', m.text.body, m.id, whatsappAdId(m))
+          await processMessage(sid, m.from, nameByWa.get(m.from) ?? '', m.text.body, m.id, whatsappAdId(m), trusted)
         }
       }
     }
