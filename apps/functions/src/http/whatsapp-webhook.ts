@@ -517,7 +517,7 @@ export async function huniyiIlerlet(database: Firestore, ctx: TenantContext, pho
   }
 }
 
-async function processMessage(sid: string, from: string, name: string, text: string, msgId: string, adId: string | null = null, trusted = true): Promise<void> {
+async function processMessage(sid: string, from: string, name: string, text: string, msgId: string, adId: string | null = null): Promise<void> {
   const database = db()
   const ctx = ctxOf(sid)
   // The owners' own chats are not customers: dropped before anything is stored (OR-135).
@@ -540,7 +540,7 @@ async function processMessage(sid: string, from: string, name: string, text: str
   // A MEMBER IS NOT A LEAD (owner, 2026-09-03). She has already bought; putting her in "39 WhatsApp
   // lead'i · dönüş yapın" tells reception to sell to somebody who is mid-package, and it quietly
   // inflates the one number the funnel exists to measure.
-  if (trusted && isNew && !memberFirstName) {
+  if (isNew && !memberFirstName) {
     try {
       const correlationId = newCorrelationId()
       const now = instant(Date.now())
@@ -584,7 +584,7 @@ async function processMessage(sid: string, from: string, name: string, text: str
 
   // AI replies only when: the master switch is ON, the conversation isn't already with a human, and the
   // keys are present. Otherwise the message is just stored + flagged for the desk.
-  if (!trusted || !active || conv.status === 'human' || !apiKey || !token || !phoneId || !aiDoc) {
+  if (!active || conv.status === 'human' || !apiKey || !token || !phoneId || !aiDoc) {
     conv.needsAttention = true
     // SEBEBİ DE YAZ. Burası eskiden yalnızca bayrağı kaldırıyordu, ve `conv` bir önceki turdan
     // okunmuş belge olduğu için ESKİ sebep (ör. 'hot_lead') olduğu gibi kalıyordu: masa, cevapsız
@@ -667,6 +667,16 @@ async function sendableLinks(database: Firestore, sid: string, aiDoc: AiSettings
   } catch (e) {
     logger.warn('[wa-webhook] payment links failed', (e as Error)?.message)
     return []
+  }
+}
+
+/** An unsigned inbound message: kept for inspection, never acted on (see the POST handler). */
+async function quarantine(sid: string, from: string, name: string, text: string, msgId: string): Promise<void> {
+  try {
+    const id = msgId.replace(/[^A-Za-z0-9_.=-]/g, '').slice(0, 200) || `x${Date.now()}`
+    await db().doc(`studios/${sid}/whatsappQuarantine/${id}`).set({ from: from.slice(0, 20), name: name.slice(0, 80), text: text.slice(0, 1000), at: Date.now() })
+  } catch (e) {
+    logger.warn('[wa-webhook] quarantine failed', (e as Error)?.message)
   }
 }
 
@@ -804,11 +814,13 @@ export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEP
   //
   // This endpoint never checked `X-Hub-Signature-256`, unlike the Instagram one: anyone who knows the
   // URL can invent a customer, spend AI money and make our number write to a stranger. It is checked
-  // now, and an unsigned message is NOT ACTED ON: no AI reply, no outbound message, no lead. It is not
-  // thrown away either — it is stored and flagged for the desk — because the WhatsApp number may sit
-  // under a different Meta app than Instagram, and a wrong secret must not make real customers vanish:
-  // it makes them show up unanswered in the panel, where somebody sees them. The escape hatch
-  // WHATSAPP_SIGNATURE_OBSERVE_ONLY=1 restores the old behaviour while a secret is being fixed.
+  // now, and an unsigned message NEVER TOUCHES A CONVERSATION: no AI reply, no outbound message, no lead,
+  // and nothing written into `conversations` — a forged line stored there would later sit in the AI's
+  // history, and a forged first contact would make the real one look "not new" and skip her lead. It
+  // goes to `whatsappQuarantine` (server-only, one doc per message id) so a wrong secret is visible
+  // rather than silent. The WhatsApp number may sit under a different Meta app than Instagram: if real
+  // customers land there, WHATSAPP_SIGNATURE_OBSERVE_ONLY=1 restores the old behaviour while the right
+  // secret is bound.
   const signed = verifyMetaSignature(req.rawBody ?? Buffer.from(''), req.get('x-hub-signature-256'), process.env.META_APP_SECRET ?? '')
   const trusted = signed || process.env.WHATSAPP_SIGNATURE_OBSERVE_ONLY === '1'
   if (!signed) logger.warn('[wa-webhook] unsigned POST', { sid, trusted, hasHeader: Boolean(req.get('x-hub-signature-256')) })
@@ -825,7 +837,11 @@ export const whatsappWebhook = onRequest({ region: REGION, secrets: [...AI_RECEP
         for (const c of value.contacts ?? []) if (c.wa_id) nameByWa.set(c.wa_id, c.profile?.name ?? '')
         for (const m of value.messages ?? []) {
           if (m.type !== 'text' || !m.from || !m.id || !m.text?.body) continue
-          await processMessage(sid, m.from, nameByWa.get(m.from) ?? '', m.text.body, m.id, whatsappAdId(m), trusted)
+          if (!trusted) {
+            await quarantine(sid, m.from, nameByWa.get(m.from) ?? '', m.text.body, m.id)
+            continue
+          }
+          await processMessage(sid, m.from, nameByWa.get(m.from) ?? '', m.text.body, m.id, whatsappAdId(m))
         }
       }
     }

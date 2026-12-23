@@ -39,8 +39,8 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 - Deploy sonrası: owner "fitness 3 aylık" linkini işaretler. Deneme: test numarasından "3 aylık fitness almak istiyorum" →
   cevabın altında `💳 fitness 3 aylık · 9.500 TL` + link; panelde sohbet "satışa hazır".
 - **Güvenlik (tarama bulgusu, ESKİDEN beri):** `whatsappWebhook` Meta imzasını (`X-Hub-Signature-256`) doğrulamıyordu. Artık
-  `META_APP_SECRET` ile doğruluyor. İMZASIZ mesaj: AI cevap YOK, dışarı mesaj YOK, lead YOK — yalnızca saklanır ve panelde
-  "cevapsız" düşer (log: `[wa-webhook] unsigned POST`). ⚠️ Deploy'dan hemen sonra test mesajı at: AI cevap vermezse ve log
+  `META_APP_SECRET` ile doğruluyor. İMZASIZ mesaj sohbetlere HİÇ yazılmaz: AI cevap yok, dışarı mesaj yok, lead yok — yalnızca
+  `whatsappQuarantine/{msgId}`'e düşer (log: `[wa-webhook] unsigned POST`; rules'ta serverOnly, rules deploy gerekir). ⚠️ Deploy'dan hemen sonra test mesajı at: AI cevap vermezse ve log
   `unsigned POST` diyorsa WhatsApp numarası başka bir Meta uygulamasında demektir → geçici çare `.env`'e
   `WHATSAPP_SIGNATURE_OBSERVE_ONLY=1` + webhook deploy; kalıcı çare o uygulamanın App secret'ını ayrı secret olarak bağlamak.
 - Hülya Şen'e link 23.12 akşam elle (script, panelin Cevapla yoluyla aynı kayıt) gönderildi.
