@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { humanRepliedSinceUser, lastUserAtOf, leadHiddenReason, reminderAt, THINKING_DAYS } from './lead-visibility'
+import { humanRepliedSinceUser, lastUserAtOf, leadHiddenReason, leadRowHidden, reminderAt, THINKING_DAYS } from './lead-visibility'
 
 const GUN = 86_400_000
 const NOW = Date.parse('2026-12-17T12:00:00+03:00')
@@ -90,5 +90,27 @@ describe('hatırlatma (owner, 2026-12-23)', () => {
   it('eski "düşünecek" kaydı (remindAt alanı yok) 7 gün kuralıyla kalır', () => {
     const f = { status: 'thinking', note: '', at: NOW2 - 2 * GUN }
     expect(leadHiddenReason({ messages: [u(NOW2 - 3 * GUN)], leadFollowUp: f }, NOW2)).toBe('thinking')
+  })
+})
+
+describe('operatör bekliyor satırı (owner, 2026-12-24)', () => {
+  const N = Date.parse('2026-12-24T20:00:00+03:00')
+  it('not + hatırlatma yazıldıysa hatırlatma gününe kadar susar, o gün döner (Hülya Şen)', () => {
+    const c = { messages: [u(N - 4 * 3_600_000)], leadFollowUp: { status: 'o_kayit', note: '', at: N - 3_600_000, remindAt: N + 2 * GUN } }
+    expect(leadRowHidden(c, N, true)).toBe(true)
+    expect(leadRowHidden(c, N + 2 * GUN, true)).toBe(false)
+  })
+  it('lead kapatan sonuç → bir daha gelmez', () => {
+    const c = { messages: [u(N - GUN)], leadFollowUp: { status: 'x', closesLead: true, note: '', at: N - 1000, remindAt: null } }
+    expect(leadRowHidden(c, N, true)).toBe(true)
+  })
+  it('nottan SONRA kişi yeniden yazdıysa hemen döner', () => {
+    const c = { messages: [u(N - 1000)], leadFollowUp: { status: 'ongoing', note: '', at: N - GUN, remindAt: N + 5 * GUN } }
+    expect(leadRowHidden(c, N, true)).toBe(false)
+  })
+  it('not yok, yalnızca insan cevabı → operatör bekleyen satır yine görünür (eski kural)', () => {
+    const c = { status: 'human', humanRepliedAt: N - 1000, messages: [u(N - GUN), a(N - 1000)] }
+    expect(leadRowHidden(c, N, true)).toBe(false)
+    expect(leadRowHidden(c, N, false)).toBe(true)
   })
 })

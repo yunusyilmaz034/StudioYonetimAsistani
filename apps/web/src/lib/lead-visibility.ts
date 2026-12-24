@@ -151,3 +151,18 @@ export function leadHiddenReason(c: ConvLike, now: number): LeadHiddenReason | n
   if (humanRepliedSinceUser(c)) return 'replied'
   return null
 }
+
+/**
+ * "OPERATÖR BEKLİYOR" SATIRI DA NOTLA SUSAR (owner, 2026-12-24).
+ *
+ * *"Bunlara not yazdığında buradan gitmesi doğru olmaz mı, böyle çok gibi duruyorlar."* Operatör bekleyen
+ * satır "cevap verdik" kuralıyla susmaz — AI devretti, karşıda bekleyen biri var. Ama resepsiyon o kişiyle
+ * ilgilenip sonuç/not yazdıysa (telefonla aradı, kapıda kaydetti) ilgilenilmiştir: satır hatırlatma gününe
+ * kadar susar, lead kapatan sonuçta hiç gelmez. Kişi notun ARDINDAN yeniden yazarsa hemen döner —
+ * `leadHiddenReason` yalnızca notun kişinin son mesajından sonra yazıldığı durumda susturur.
+ */
+export function leadRowHidden(c: ConvLike, now: number, waiting: boolean): boolean {
+  const why = leadHiddenReason(c, now)
+  if (!why) return false
+  return waiting ? why !== 'replied' : true
+}

@@ -33,6 +33,14 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 24 Aralık 21:00 — "Operatör bekliyor" satırı da notla susar ([[OR-146]]) — kod commit'li, deploy bekliyor
+
+- Panoda not/sonuç yazılmış 5 "operatör bekliyor" satırı (Hülya Şen, Kumru Kesenek, Bade Nur, Sefa Durmaz, Yemek Atölyesi) notu
+  yok sayıp kalıyordu. Artık hatırlatma gününe kadar susar; lead kapatan sonuçta hiç gelmez (`leadRowHidden`). Ayşe'nin satırı
+  doğru dönmüştü (23.12 "Aradım, açmadı" + "yarın").
+- Owner'ın eklediği **"KAYIT OLDU"** sonucu ayarda `closesLead: false` — kayıt olan lead'i kapatması için Ayarlar → Lead sonuçlarında
+  "lead'i kapatır" işaretlenmeli (owner'a söylendi, veriye dokunulmadı).
+
 ### 24 Aralık akşam — Aynı hibriti yenileyen üyenin iki paketi tek kart sanılıyordu — VERİ DÜZELDİ, kod commit'li, deploy bekliyor
 
 - **Hata:** panel (`toCards`) ve üye uygulaması (`member-api`) hibrit parçalarını yalnız `productId` ile grupluyordu. Eski paket

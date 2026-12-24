@@ -2763,8 +2763,10 @@ sorulsun, düşünmüyor'da sorulmasın… operatör kendi istediği gibi özell
   yalnızca `remindAt` alanı olmayan eski kayıtlarda.
 - **Gereksiz tekrar yok** (owner, 2026-12-23 akşam: *"bugün ilgilenmen gerekenler bölümü gereksiz tekrar etmesin"*): hatırlatma
   seçilmeden kaydedilen not da (ya da hatırlatma sormayan bir sonuç) satırı **3 gün** susturur — eski tikin kuralı. Önceden hiç
-  susturmuyordu ve aranmış kişi her gün aynen geliyordu. Kişi yeniden yazarsa hemen döner. Operatör bekleyen satır (cevapsız
-  soru) yine yalnızca CEVAPLA kapanır — not onu susturmaz, çünkü karşıda cevap bekleyen biri var.
+  susturmuyordu ve aranmış kişi her gün aynen geliyordu. Kişi yeniden yazarsa hemen döner.
+- **Operatör bekleyen satır da notla susar** (owner, 2026-12-24: *"bunlara not yazdığında buradan gitmesi doğru olmaz mı"*):
+  not/sonuç yazıldıysa hatırlatma gününe kadar (lead kapatan sonuçta hiç) gelmez; nottan sonra kişi yazarsa hemen döner. Yalnızca
+  insan cevabı (not yok) onu hâlâ susturmaz. Önceki kural ("yalnızca cevapla kapanır") bununla değişti — `leadRowHidden`.
 - Panoda **"N WhatsApp lead'i"** ve **"N Instagram lead'i"** iki ayrı başlık (satırın `kind`'ı aynı: `hot_lead`; ayrım `ig:` önekinden).
 - **Lead Notları** sayfası (menü → Üyeler; sahip + resepsiyon): bütün notlar tek ekranda; filtreler tarih · kanal (WhatsApp/Instagram) ·
   ne dedi · hatırlatma (bekleyen / zamanı geldi / yok) · yazan · arama; "Yeni not" aynı pencereyi açar. Her kayıt `leadNotes`'a da
