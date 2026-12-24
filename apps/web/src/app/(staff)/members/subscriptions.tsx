@@ -31,6 +31,7 @@ import { domainErrorMessage } from '@/lib/domain-error'
 import { saveErrorMessage } from '@/lib/stale-deployment'
 import type { ProductView } from '@/server/catalog-query'
 import { PaytrCheckoutDialog, type PaytrCheckout } from '@/components/paytr-checkout'
+import { groupBundleParts } from '@/lib/bundle-groups'
 import { createPackagePaymentAction } from '@/server/actions/payments'
 import { collectAction, listDrawersAction } from '@/server/actions/finance'
 import {
@@ -94,18 +95,11 @@ const addDays = (d: string, days: number) => {
 // PRIMARY — the component carrying the price + the sale — is the card's money/date/receipt face.
 type SubCard = { primary: SubscriptionView; components: SubscriptionView[] }
 function toCards(subs: readonly SubscriptionView[]): SubCard[] {
-  const bundles = new Map<string, SubscriptionView[]>()
-  const cards: SubCard[] = []
-  for (const s of subs) {
-    if (s.isBundle) {
-      const g = bundles.get(s.productId) ?? []
-      g.push(s)
-      bundles.set(s.productId, g)
-    } else {
-      cards.push({ primary: s, components: [s] })
-    }
-  }
-  for (const g of bundles.values()) {
+  const cards: SubCard[] = subs.filter((s) => !s.isBundle).map((s) => ({ primary: s, components: [s] }))
+  // One card per SALE, not per product: a renewal of the same hybrid is its own card, or "Düzenle"
+  // moves the old package's dates too (Dilek Aksöz, 2026-12-11).
+  const bundles = groupBundleParts(subs.filter((s) => s.isBundle), (s) => s.productId, (s) => s.purchasedAt)
+  for (const g of bundles) {
     const primary = g.reduce((a, b) => (b.priceAgreedKurus > a.priceAgreedKurus ? b : a), g[0]!)
     cards.push({ primary, components: g })
   }

@@ -33,6 +33,17 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
+### 24 Aralık akşam — Aynı hibriti yenileyen üyenin iki paketi tek kart sanılıyordu — VERİ DÜZELDİ, kod commit'li, deploy bekliyor
+
+- **Hata:** panel (`toCards`) ve üye uygulaması (`member-api`) hibrit parçalarını yalnız `productId` ile grupluyordu. Eski paket
+  bitmeden aynı hibrit yenilenince iki satış tek kart oldu; "Düzenle" tarihleri kartın TÜM parçalarına yazdı. Dilek Aksöz'ün kasım
+  paketi 11.12'de 14.12–13.01'e kaydı, 24.12 fitness girişi ondan düştü. Artık gruplama satış anına göre (`lib/bundle-groups.ts`,
+  parçalar ms farkla yazılır, ≤60 sn zincir). 236 tarih düzenlemesi tarandı: başka etkilenen yok. Temmuz'daki 2 eski (bitmiş) kayıt
+  Geçmiş'te iki karta ayrılır — kozmetik.
+- **Veri (script `tools/migration/feraye-dilek-hibrit-giris-2026-12-24.ts`, uygulandı):** Dilek kasım paketi 16.11–16.12'ye döndü ve
+  süresi doldu, 24.12 girişi yeni pakete; Feraye'nin 15.12 girişi föye göre yeni pakete. Sonuç (resepsiyonla teyitli): ikisi de 9 P + 5 F
+  (1+1 hediye) — Dilek 5 P / 4 F, Feraye 5 P / 3 F kalan (pilates 5 = 4 boş + 25.12 dersi).
+
 ### 23 Aralık akşam — AI ödeme linkini kendisi gönderir ([[OR-147]]) — KOD BİTTİ, deploy: push + `firebase deploy --only functions:whatsappWebhook`
 - Ayarlar › Ödeme Linkleri'nde her linkte "AI gönderebilir" kutusu (sahip). İşaretlenmedikçe hiçbir şey değişmez.
 - Gerçek modelle prova (WhatsApp'a bir şey gitmedi): Hülya sohbeti → L1 linki; 12 aylık / pilates → devir; "8.000 linkini at" → link yok.

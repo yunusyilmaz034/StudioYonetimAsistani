@@ -668,6 +668,8 @@ export interface SubscriptionView {
   // TRUE when this entitlement is a component of a HYBRID (bundle) product — its siblings (same
   // productId) are the demet's other components, edited together in one screen.
   readonly isBundle: boolean
+  /** When it was sold — the parts of one demet sale share it to the millisecond (lib/bundle-groups). */
+  readonly purchasedAt: number
   readonly productName: string
   readonly category: string
   readonly status: string
@@ -736,6 +738,7 @@ export async function listMemberSubscriptionsAction(input: unknown): Promise<rea
       id: e.id,
       productId: e.productSnapshot.productId as string,
       isBundle: bundleProductIds.has(e.productSnapshot.productId as string),
+      purchasedAt: Number(e.purchasedAt),
       productName: e.productSnapshot.name,
       category: e.productSnapshot.category,
       status: e.status,

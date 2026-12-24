@@ -9,6 +9,7 @@ import { memberClaimsToTenantContext, parseMemberClaims } from './member-claims'
 import type { MobileBanner, MobileBranding, MobileCampaign, MobileSettings } from './actions/mobile-settings'
 import { readWalletView } from './wallet-query'
 import { CONSENT_REASK, LEGAL_DOCS } from '@/lib/legal'
+import { groupBundleParts } from '@/lib/bundle-groups'
 
 // The mobile member API's authentication (AD-70). A native app has no `__session` cookie; it sends the
 // member's Firebase ID token as a Bearer header. We verify it EXACTLY the way the cookie is verified —
@@ -380,19 +381,11 @@ export async function memberSubscriptions(ctx: TenantContext, memberId: MemberId
   }
 
   const active = all.filter((e) => e.status === 'active')
-  const bundles = new Map<string, Entitlement[]>()
-  const cards: ReturnType<typeof card>[] = []
-  for (const e of active) {
-    const pid = e.productSnapshot.productId as string
-    if (bundleProductIds.has(pid)) {
-      const g = bundles.get(pid) ?? []
-      g.push(e)
-      bundles.set(pid, g)
-    } else {
-      cards.push(card([e]))
-    }
-  }
-  for (const g of bundles.values()) cards.push(card(g))
+  const isBundle = (e: Entitlement) => bundleProductIds.has(e.productSnapshot.productId as string)
+  const cards: ReturnType<typeof card>[] = active.filter((e) => !isBundle(e)).map((e) => card([e]))
+  // One card per SALE, not per product (lib/bundle-groups): a renewed hybrid is not part of the old one.
+  for (const g of groupBundleParts(active.filter(isBundle), (e) => e.productSnapshot.productId as string, (e) => Number(e.purchasedAt)))
+    cards.push(card(g))
 
   return { active: cards.sort((a, b) => a.validUntil - b.validUntil), past: [] }
 }
