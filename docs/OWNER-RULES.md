@@ -2785,3 +2785,9 @@ dedi; AI "yetkilimiz birkaç dakikada linkinizi iletecek" deyip bekletti.
 - Ödeme sonrası tek cümle: "ödemeniz ulaşınca ekibimiz üyeliğinizi başlatıp size buradan yazacak" — başka vaat yok.
 - Yalnızca WhatsApp. Instagram'da (taslak modu) bu kural yok.
 - 3 Aylık linkinde (9.500 TL, 3 taksit) peşin fiyatına taksit owner tarafından ödeme ekranında doğrulandı (23.12).
+
+**OR-148 · Panodaki lead listesi yalnız son 7 günü gösterir.** (2026-12-25)
+Owner: *"bu kadar WP lead bugün mü ilgilenmesi gerekiyor gerçekten?"* — ölçüm gösterildi (7 gün → 18, 14 → 53, sınırsız → 90),
+owner 7'yi seçti. 2026-10-02 "kampanyanın hepsi gelsin" kararını daraltır: sınır hâlâ güncel reklam dönemi, ama dönem içinde son
+7 günde yazışılmamış satır "Bugün ilgilenmen gerekenler"e gelmez. İstisna: operatör bekleyen satır ve hatırlatma günü gelmiş
+satır. Satış Hunisi ve Sohbetler'den hiçbir şey düşmez. WhatsApp ve Instagram için aynı. Kod: `leadTooOld` (lead-visibility).

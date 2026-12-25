@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { humanRepliedSinceUser, lastUserAtOf, leadHiddenReason, leadRowHidden, reminderAt, THINKING_DAYS } from './lead-visibility'
+import { humanRepliedSinceUser, lastUserAtOf, leadHiddenReason, leadRowHidden, leadTooOld, reminderAt, THINKING_DAYS } from './lead-visibility'
 
 const GUN = 86_400_000
 const NOW = Date.parse('2026-12-17T12:00:00+03:00')
@@ -112,5 +112,21 @@ describe('operatör bekliyor satırı (owner, 2026-12-24)', () => {
     const c = { status: 'human', humanRepliedAt: N - 1000, messages: [u(N - GUN), a(N - 1000)] }
     expect(leadRowHidden(c, N, true)).toBe(false)
     expect(leadRowHidden(c, N, false)).toBe(true)
+  })
+})
+
+describe('yedi gün sınırı (owner, 2026-12-25)', () => {
+  const N = Date.parse('2026-12-25T12:00:00+03:00')
+  it('6 gün 23 saat önce yazışılan satır kalır, tam 7 gün olan düşer', () => {
+    expect(leadTooOld({ lastAt: N - 7 * GUN + 3_600_000 }, N, false)).toBe(false)
+    expect(leadTooOld({ lastAt: N - 7 * GUN }, N, false)).toBe(true)
+  })
+  it('operatör bekleyen satır yaşına bakılmadan görünür', () => {
+    expect(leadTooOld({ lastAt: N - 20 * GUN }, N, true)).toBe(false)
+  })
+  it('hatırlatma günü gelmiş eski satır görünür, henüz gelmemişse sınır uygulanır', () => {
+    const f = { status: 'thinking', note: '', at: N - 14 * GUN, remindAt: N - 1000 }
+    expect(leadTooOld({ lastAt: N - 15 * GUN, messages: [u(N - 15 * GUN)], leadFollowUp: f }, N, false)).toBe(false)
+    expect(leadTooOld({ lastAt: N - 15 * GUN, messages: [u(N - 15 * GUN)], leadFollowUp: { ...f, remindAt: N + GUN } }, N, false)).toBe(true)
   })
 })

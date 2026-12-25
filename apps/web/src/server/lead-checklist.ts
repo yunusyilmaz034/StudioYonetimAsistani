@@ -3,7 +3,7 @@ import { FirestoreCrmRepository, type TenantContext } from '@studio/core'
 import { loadNotCustomerKeys } from './conversation-exclusions'
 import { adminDb } from './firebase-admin'
 import type { AdvisorItem } from './advisor-query'
-import { followUpLabel, leadRowHidden, type LeadFollowUp } from '@/lib/lead-visibility'
+import { followUpLabel, leadRowHidden, leadTooOld, type LeadFollowUp } from '@/lib/lead-visibility'
 
 // WHATSAPP LEAD'LERİ, PANODA (owner, 2026-09-01'de yeniden yazıldı).
 //
@@ -82,6 +82,8 @@ export async function hotLeadAdvisorItems(ctx: TenantContext): Promise<readonly 
     // Dönüş yapıldıysa ya da sonuç "düşünecek / düşünmüyor" ise satır susar (owner, 2026-12-17 — lead-visibility).
     // Operatör bekleyen satır cevapla susmaz, ama not/sonuç yazıldıysa o da susar (owner, 2026-12-24).
     if (leadRowHidden(c as Parameters<typeof leadRowHidden>[0], now, waiting)) continue
+    // Son 7 günde yazışılmamış satır günlük listeye gelmez (owner, 2026-12-25 — lead-visibility).
+    if (leadTooOld(c as Parameters<typeof leadTooOld>[0], now, waiting)) continue
     const takip = (c.leadFollowUp as LeadFollowUp | undefined) ?? null
 
     // IG-1: open by the conversation KEY; name an Instagram lead by her @username, never by the raw id.

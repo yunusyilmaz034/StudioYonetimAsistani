@@ -33,7 +33,15 @@ verildi) · **Android üretim %20** (inceleme bekliyor), Play notu `android:note
 "Yeni sürüm" bildirimi: owner kararı (14 Ekim) — **1.9.0 iki mağazada herkese açılınca TEK bildirim** (kalori takibi +
   öğün fotoğrafı birlikte), şimdi değil. Metin taslağı verildi; göndermeden önce owner "gönder" diyecek. Yalnızca in_app + push.
 
-### 24 Aralık 21:00 — "Operatör bekliyor" satırı da notla susar ([[OR-146]]) — kod commit'li, deploy bekliyor
+### 25 Aralık — Panoda yalnız son 7 günün lead'leri ([[OR-148]]) — kod commit'li, deploy akşam
+
+- Owner: *"bu kadar WP lead bugün mü ilgilenmesi gerekiyor?"* Panoda 90 WhatsApp satırı vardı: 72'si 7+ gündür sessiz,
+  89'unda son söz AI'da ("dönüş yaptıysak gelmesin" yalnız insan cevabını sayıyor), 46'sı tek mesajlık.
+- Artık `leadTooOld`: dönem içinde son 7 günde yazışılmamış satır günlük listeye gelmez. Operatör bekleyen ve hatırlatma
+  günü gelmiş satır istisna. Ölçüm (25.12 12:30): WhatsApp 90 → 17, Instagram 18 (kural iki kanala da uygulanıyor).
+- Satış Hunisi ve Sohbetler değişmedi; kişi yeniden yazınca satır hemen döner.
+
+### 24 Aralık 21:00 — "Operatör bekliyor" satırı da notla susar ([[OR-146]]) — CANLI 24.12 (build-2026-12-24-002)
 
 - Panoda not/sonuç yazılmış 5 "operatör bekliyor" satırı (Hülya Şen, Kumru Kesenek, Bade Nur, Sefa Durmaz, Yemek Atölyesi) notu
   yok sayıp kalıyordu. Artık hatırlatma gününe kadar susar; lead kapatan sonuçta hiç gelmez (`leadRowHidden`). Ayşe'nin satırı

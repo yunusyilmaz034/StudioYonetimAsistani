@@ -166,3 +166,25 @@ export function leadRowHidden(c: ConvLike, now: number, waiting: boolean): boole
   if (!why) return false
   return waiting ? why !== 'replied' : true
 }
+
+/**
+ * YEDİ GÜN SINIRI (owner, 2026-12-25).
+ *
+ * *"Bu kadar WP lead bugün mü ilgilenmesi gerekiyor?"* — 4 Aralık reklamının 90 satırının 72'si 7+ gündür
+ * sessizdi ve 89'unda son sözü AI söylemişti ("dönüş yaptıysak gelmesin" yalnızca insan cevabını sayıyor).
+ * Ölçüm owner'a gösterildi (7 gün → 18 satır, 14 → 53, sınırsız → 90); owner 7'yi seçti. 2026-10-02'deki
+ * "hepsi gelsin" kararını daraltır: kampanya dönemi hâlâ sınır, ama dönem içinde son 7 günde yazışılmamış
+ * satır günlük listeye gelmez. Satış Hunisi'nde ve Sohbetler'de durur.
+ *
+ * İstisnalar: operatör bekleyen satır (karşıda bekleyen biri var) ve hatırlatma günü GELMİŞ satır
+ * (hatırlatmanın anlamı bu) yaşına bakılmadan görünür. Sınır: tam 7 gün geçmişse düşer, 6 gün 23 saat kalır.
+ */
+export const LEAD_MAX_AGE_DAYS = 7
+
+export function leadTooOld(c: ConvLike & { readonly lastAt?: unknown }, now: number, waiting: boolean): boolean {
+  if (waiting) return false
+  const f = c.leadFollowUp
+  if (f && typeof f.remindAt === 'number' && f.remindAt <= now && lastUserAtOf(c) <= f.at) return false
+  const last = Number(c.lastAt ?? now)
+  return now - last >= LEAD_MAX_AGE_DAYS * GUN_MS
+}
